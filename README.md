@@ -5,8 +5,8 @@ UnityRay is a Windows x64 VPN and proxy client that can switch between Xray and 
 ## Getting started
 
 1. Install the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) if Windows does not already have it.
-2. Build the client as described below, then open `UnityRay.exe`.
-3. In **Cores**, download Xray and sing-box from their upstream GitHub releases. In **Routing**, select **Update from GitHub** to install the Iran rule sets before using **Iran Direct**.
+2. Build the client as described below, then open `dist/UnityRay/UnityRay.exe`. The build includes Xray and sing-box and can use them without downloading a core on first run.
+3. In **Routing**, choose **Update from GitHub** to install Iran rules. If the rules are unavailable, select **Global Proxy** to connect with the bundled cores.
 4. Import your subscription, select a server, and connect.
 
 | Mode | Behavior |
@@ -14,7 +14,7 @@ UnityRay is a Windows x64 VPN and proxy client that can switch between Xray and 
 | Clear Proxy | Runs a loopback proxy at `127.0.0.1:10808` without enabling the Windows system proxy |
 | Set Proxy | Enables the Windows system proxy for applications that honor it |
 | VPN (TUN) | Routes traffic through a virtual network adapter and requests administrator access |
-| Proxifier | Uses an installed copy of Proxifier 4 with a temporary session profile |
+| Proxifier | Prefers installed Proxifier 4 and falls back to the bundled official Portable 3.42 trial. Automatically loads a temporary profile based on `cores/unityfier.ppx` |
 
 **Gaming** includes a separate TUN preset. **Live Ping** is an HTTPS delay measurement through the active core. With **Iran Direct** selected, Iran rules send matching traffic directly and send other traffic through the proxy.
 
@@ -31,8 +31,12 @@ On Windows x64, run the following in PowerShell from the repository root.
 .\build.ps1
 ```
 
-The script uses the .NET Framework 4.x C# compiler, fetches the pinned WebView2 SDK from NuGet when needed, and builds `UnityRay.exe` and `UnityEdgeGuard.exe`. Run the app from the repository folder so it can find `ui/` and `cores/`. The frontend is included as built files. To regenerate it, install Python and Beautiful Soup and run `python ui-tools/prepare.py`.
+The script uses the .NET Framework 4.x C# compiler and fetches the pinned WebView2 SDK from NuGet when needed. It puts the app, UI, and dependencies in `dist/UnityRay/`. Keep that folder together when moving the build. Core updates are available from the **Cores** page.
+
+The generated frontend is in `ui/`. To regenerate it from `ui-templates/`, install Python and Beautiful Soup and run `python ui-tools/prepare.py`.
 
 ## Third-party components
 
-[Xray-core](https://github.com/XTLS/Xray-core), [sing-box](https://github.com/SagerNet/sing-box), [Iran Xray rules](https://github.com/FDeghy/Iran-v2ray-rules), [Iran sing-box rules](https://github.com/Chocolate4U/Iran-sing-box-rules), and [Proxifier](https://www.proxifier.com/) are distributed separately under their own terms. See the notices in `ui/` for the bundled assets.
+- The core bundle contains the Windows x64 binaries for Xray-core and sing-box. Licenses are included beside the binaries. Corresponding source is available upstream for [Xray-core v26.11.9](https://github.com/XTLS/Xray-core/tree/v26.11.9) and [sing-box v1.14.10](https://github.com/SagerNet/sing-box/tree/v1.14.10).
+- [Proxifier Portable 3.42](https://www.proxifier.com/download/legacy/) is the original vendor evaluation ZIP, included alongside the separate UnityRay profile. The [Proxifier license](https://www.proxifier.com/docs/win-v4/eula.html) applies.
+- Iran rules come from [Iran-v2ray-rules](https://github.com/FDeghy/Iran-v2ray-rules) and [Iran-sing-box-rules](https://github.com/Chocolate4U/Iran-sing-box-rules). UI asset notices are in `ui/`.

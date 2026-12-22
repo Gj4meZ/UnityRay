@@ -18,7 +18,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-[assembly: System.Reflection.AssemblyVersion("0.1.18")]
+[assembly: System.Reflection.AssemblyVersion("0.1.19")]
 [assembly: System.Reflection.AssemblyProduct("UnityRay")]
 [assembly: System.Reflection.AssemblyTitle("UnityRay")]
 

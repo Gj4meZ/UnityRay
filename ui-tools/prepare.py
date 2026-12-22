@@ -5,7 +5,7 @@ from hashlib import sha256
 from copy import deepcopy
 
 pages = ['home','servers','settings','subscriptions','routing','gaming','cores','logs']
-sources = sorted(Path('stitch_unityedge_vpn_client_interface').glob('*/code.html'))
+sources = sorted(Path('ui-templates').glob('*/code.html'))
 docs = [BeautifulSoup(file.read_text(encoding='utf8'),'html.parser') for file in sources]
 root = docs[0]
 Path('ui-tools/theme.cjs').write_text(root.select_one('#tailwind-config').string + """

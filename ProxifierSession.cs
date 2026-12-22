@@ -42,7 +42,9 @@ class ProxifierSession {
     public async Task Start(int port) {
         CheckAvailable();
         var installed=Installed();
-        string exe=installed??Path.Combine(Cores.Root,"proxifier","Proxifier.exe");
+        string portable=Path.Combine(Cores.Root,"proxifier","Proxifier PE","Proxifier.exe");
+        if(!File.Exists(portable)) portable=Path.Combine(Cores.Root,"proxifier","Proxifier.exe");
+        string exe=installed??portable;
         string folder=Path.GetDirectoryName(exe);
         string id=Guid.NewGuid().ToString("N");
         Label=installed==null?"Proxifier Portable":"Proxifier Installed";
