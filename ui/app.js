@@ -256,6 +256,14 @@ function openImport() {
 click('btn-add-sub',openImport);
 click('btn-import-link',openImport);
 click('btn-import-clipboard',()=>send('clipboard'));
+document.addEventListener('keydown',event=>{
+    if(!event.isTrusted || !event.ctrlKey || event.altKey || event.metaKey || event.shiftKey ||
+       event.code!=='KeyV' || event.defaultPrevented || id('home').hidden ||
+       document.querySelector('dialog[open],:popover-open') ||
+       event.target.isContentEditable || event.target.closest('input,textarea,select')) return;
+    event.preventDefault();
+    if(!event.repeat) send('pasteSubscription');
+});
 click('btn-update-all',()=>send('refreshAll'));
 click('btn-dialog-close',()=>id('sub-dialog').close());
 click('btn-cancel-sub',()=>id('sub-dialog').close());
@@ -714,7 +722,7 @@ function render(next) {
         if(logs.length>500) logs.shift();
         if(!paused) renderLogs();
         if(refreshed && !error) notify('Subscription updated successfully','success');
-        else if(logs.length>1 || error) notify(state.status,error?'error':'info');
+        else if(logs.length>1 || error) notify(state.status,error?'error':state.status==='Subscription added'?'success':'info');
         refreshed=false;
         error=false;
     }

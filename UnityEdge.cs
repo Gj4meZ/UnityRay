@@ -18,7 +18,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-[assembly: System.Reflection.AssemblyVersion("0.1.33")]
+[assembly: System.Reflection.AssemblyVersion("0.1.34")]
 [assembly: System.Reflection.AssemblyProduct("UnityRay")]
 [assembly: System.Reflection.AssemblyTitle("UnityRay")]
 
@@ -459,7 +459,21 @@ partial class UnityEdge : Form {
         string data=source.Trim();
         return data.StartsWith("https://",StringComparison.OrdinalIgnoreCase) && !Profile.IsProxyLink(data);
     }
-    async Task Import(string source,string name,int index) {
+    async Task PasteSubscription() {
+        string source=Clipboard.GetText().Trim();
+        Uri url;
+        if(source.Length>8192 || source.Any(Char.IsWhiteSpace) ||
+            !Uri.TryCreate(source,UriKind.Absolute,out url) || !IsRemote(source) ||
+            String.IsNullOrEmpty(url.Host) || url.IsLoopback || url.UserInfo.Length!=0)
+            throw new Exception("Copy a single HTTPS subscription link and press Ctrl+V.");
+        if(prefs.Items.Any(item=>String.Equals(item.Source.Trim(),source,StringComparison.Ordinal))) {
+            status="Subscription already added";
+            return;
+        }
+        await Import(source,"",-1,true);
+        status="Subscription added";
+    }
+    async Task Import(string source,string name,int index,bool keepConnection=false) {
         string data=source.Trim();
         var download=IsRemote(data)?await DownloadSubscription(new Uri(data)):
             new DownloadedSubscription {Body=data,Nodes=Profile.Parse(data)};
@@ -472,7 +486,7 @@ partial class UnityEdge : Form {
             return;
         }
         prefs.Items.Add(item);
-        SelectSubscription(prefs.Items.Count-1);
+        if(!keepConnection || mode<0) SelectSubscription(prefs.Items.Count-1);
         status=nodes.Length+" servers loaded";
     }
     static Process StartCore(string config,string rules,bool validate,string engine) {
@@ -655,7 +669,7 @@ partial class UnityEdge : Form {
         }
         if(delayTest!=null) {
             switch(r.action) {
-                case "select": case "delete": case "import": case "clipboard":
+                case "select": case "delete": case "import": case "clipboard": case "pasteSubscription":
                 case "refresh": case "refreshAll": case "settings": case "engine": case "update":
                     delayTest.Cancel();
                     break;
@@ -672,6 +686,7 @@ partial class UnityEdge : Form {
             switch(r.action) {
                 case "import": await Import(r.value,r.name,-1); break;
                 case "clipboard": await Import(Clipboard.GetText(),"",-1); break;
+                case "pasteSubscription": await PasteSubscription(); break;
                 case "refreshAll":
                     for(int i=0;i<prefs.Items.Count;i++) {
                         var sub=prefs.Items[i];
@@ -932,8 +947,10 @@ partial class UnityEdge : Form {
                 if(!ready) continue;
                 if(tun && prefs.KillSwitch) protection.AllowTunnel(adapter);
                 if(target==4) await proxifier.Start(port);
-                else if(target==1) ProxyGuard.Enable();
-                else if(target==0) ProxyGuard.Clear();
+                // Explicit HTTP CONNECT keeps system-proxy browsers off the
+                // unreliable QUIC path. Other apps still use TUN or Proxifier.
+                if(target==0) ProxyGuard.Clear();
+                else ProxyGuard.Enable();
                 mode=target;
                 lanAddresses=lanHosts;
                 activeRules=rules;

@@ -7,7 +7,7 @@ UnityRay is a Windows x64 VPN and proxy client that can switch between Xray and 
 1. Install the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) if Windows does not already have it.
 2. Download the installer or portable ZIP from [Releases](https://github.com/Gj4meZ/UnityRay/releases/latest). Run the installer and open UnityRay from Start, or extract the entire ZIP and open UnityRay.exe. Both include Xray and sing-box. Both use the current Windows user's local settings.
 3. **Iran Direct** can use the bundled GeoIP and GeoSite data on the first connection. Use **Routing → Update from GitHub** whenever you want to refresh the rules. A missing or incomplete update falls back to the bundled data.
-4. Import your subscription, select a server, and connect.
+4. On Home, press **Ctrl+V** to add a copied HTTPS subscription link, or import it from Subscriptions. Pasting while connected keeps the current server active.
 
 | Mode | Behavior |
 | --- | --- |
@@ -15,6 +15,8 @@ UnityRay is a Windows x64 VPN and proxy client that can switch between Xray and 
 | Set Proxy | Enables the Windows system proxy for applications that honor it |
 | VPN (TUN) | Routes traffic through a virtual network adapter and requests administrator access |
 | Proxifier | Prefers installed Proxifier 4 and falls back to the bundled official Portable 3.42 trial. Automatically loads a temporary profile based on `cores/unityfier.ppx` |
+
+**VPN (TUN), Gaming TUN and Proxifier** also temporarily set the Windows proxy to `127.0.0.1:10808` so browsers that follow system settings use HTTP CONNECT for HTTPS. This avoids relying on QUIC over UDP for those requests. Disconnecting normally restores previous proxy settings. Other applications can still use the tunnel or Proxifier.
 
 **Gaming** includes a separate TUN preset. **Live Ping** is an HTTPS delay measurement through the active core. With **Iran Direct** selected, Iran rules send matching traffic directly and send other traffic through the proxy.
 
