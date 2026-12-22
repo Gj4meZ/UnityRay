@@ -46,11 +46,56 @@ for page,doc in zip(pages,docs):
     main=doc.main
     main['id']=page
     if page=='home':
+        mode=main.select_one('[data-mode=tun]').parent.parent
+        mode['id']='home-mode'
+        mode.parent['id']='home-selectors'
+        connection=main.select_one('#power-button').parent.parent.parent
+        connection['id']='connection-card'
+        connection.append(BeautifulSoup("""
+          <div id="simple-ports" hidden>
+            <span>Local <strong id="local-port-value">10808</strong></span>
+            <button type="button" id="simple-lan" title="Open LAN sharing settings">LAN <strong id="simple-lan-value">OFF</strong></button>
+          </div>
+          <button type="button" id="simple-whoer" hidden title="Open whoer.net in your browser">
+            Whoer <span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>
+          </button>
+        """,'html.parser'))
+        main.select_one('#status-badge').insert_after(BeautifulSoup("""
+          <div id="simple-network" hidden>
+            <div id="simple-ping"><span>Live ping</span><span id="simple-ping-value">—</span></div>
+            <div id="simple-ip"><span id="simple-ip-label">Public IP</span><span id="simple-ip-flag" hidden></span>
+              <span id="simple-ip-value" title="IP lookup via ipwho.is">—</span></div>
+          </div>
+        """,'html.parser'))
+        main.select_one('#stat-up-speed').find_parent('section')['id']='home-traffic'
+        main.select_one('[data-quick-toggle]').parent.parent.parent['id']='home-options'
+        main.insert(0, BeautifulSoup("""
+        <div id="view-toolbar">
+          <div class="simple-brand"><img src="logo.png" alt="" width="32" height="32"><strong>UnityRay</strong></div>
+          <button type="button" id="simple-mode" aria-pressed="false">Simple Mode</button>
+          <button type="button" id="simple-menu-button" popovertarget="simple-menu" aria-controls="simple-menu" aria-expanded="false" aria-label="Open pages">
+            <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+          </button>
+        </div>
+        <div id="simple-controls">
+          <span id="simple-selection"></span>
+          <button type="button" id="simple-more" aria-expanded="false" aria-controls="home-selectors home-options live-apps">Options</button>
+        </div>
+        """,'html.parser'))
+        main.select_one('#home-traffic').insert_after(main.select_one('#simple-controls').extract())
+        menu=root.new_tag('nav', id='simple-menu', popover='auto')
+        menu['aria-label']='Application pages'
+        for key,label in zip(nav[1:],['Servers','Subscriptions','Routing','Gaming','Core Manager','Logs','Settings']):
+            link=root.new_tag('a',href='#'+key)
+            link.string=label
+            menu.append(link)
+        root.body.append(menu)
         picker=main.select_one('#quick-server-select').parent.parent
         picker.clear()
         picker['class']='md:col-span-7 picker-area'
         picker.append(BeautifulSoup("""
-          <button id="quick-server-select" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="server-picker">
+          <div id="picker-actions-row">
+          <button id="quick-server-select" type="button" popovertarget="server-picker" aria-haspopup="dialog" aria-expanded="false" aria-controls="server-picker">
             <span class="picker-heading"><span id="picker-title">Selected server</span><span id="picker-source"></span></span>
             <span class="picker-main">
               <span id="picker-flag"></span>
@@ -59,13 +104,27 @@ for page,doc in zip(pages,docs):
               <span class="material-symbols-outlined picker-arrow">expand_more</span>
             </span>
           </button>
+          </div>
+          <div id="picker-subscription" hidden>
+            <dl id="picker-usage">
+              <div><dt>Used</dt><dd id="picker-used">—</dd></div>
+              <div><dt>Remaining</dt><dd id="picker-remaining">—</dd></div>
+              <div><dt>Time left</dt><dd id="picker-days">—</dd></div>
+            </dl>
+          </div>
         """,'html.parser'))
         root.body.append(BeautifulSoup("""
           <div popover="auto" id="server-picker" role="dialog" aria-label="Choose a server">
             <label class="picker-search"><span class="material-symbols-outlined">search</span>
-              <input type="search" placeholder="Search servers or protocols" id="picker-query" autocomplete="off"/>
+              <input type="search" placeholder="Search servers" aria-label="Search servers or protocols" id="picker-query" autocomplete="off"/>
             </label>
-            <div class="picker-tools"><span id="picker-count"></span><button id="picker-sort" type="button" aria-pressed="false">Lowest delay</button></div>
+            <div class="picker-tools">
+              <span id="picker-count" role="status"></span>
+              <div class="picker-actions">
+                <button id="picker-sort" type="button" aria-pressed="false">Lowest delay</button>
+                <button id="picker-test" type="button">Test All</button>
+              </div>
+            </div>
             <div id="picker-list"></div>
           </div>
         """,'html.parser'))
@@ -93,6 +152,19 @@ for page,doc in zip(pages,docs):
         limit.find(string='Kill Switch').replace_with('WebRTC Limiter')
         limit.select_one('.material-symbols-outlined').string='shield'
         quick.insert_after(limit)
+        for index,(control,description) in enumerate(zip(main.select('[data-quick-toggle]'),[
+            'Use the Gaming TUN preset for games that need a full tunnel.',
+            'Send matching Iranian destinations directly and route other traffic through the proxy.',
+            'Block traffic outside UnityRay. If the connection drops, use Release lock to restore access.',
+            'Limit UDP from detected browsers to reduce WebRTC IP leaks. Calls may be affected.'
+        ])):
+            row=control.parent
+            row['class']=row.get('class',[])+['quick-option']
+            tooltip=root.new_tag('span',id='quick-help-'+str(index),role='tooltip')
+            tooltip['class']='quick-help'
+            tooltip.string=description
+            row.append(tooltip)
+            control['aria-describedby']=tooltip['id']
         main.select_one('section').insert_before(BeautifulSoup("""
         <div id="protection-strip" hidden>
           <span class="material-symbols-outlined" aria-hidden="true">shield</span>
@@ -126,7 +198,7 @@ for page,doc in zip(pages,docs):
         kill=main.select_one('[data-setting=killSwitch]').parent
         limit=deepcopy(kill)
         for row,key,label,description in [
-            (kill,'killSwitch','Kill Switch','Block connections outside UnityEdge across Windows. Uses Global Proxy while enabled. Disconnect manually to release.'),
+            (kill,'killSwitch','Kill Switch','Block connections outside UnityRay. Iran Direct can run through the active core. Disconnect manually to release.'),
             (limit,'webRtc','WebRTC Limiter','Block non-local UDP in detected browsers. Calls and QUIC may stop working. This does not hide every local IP.')]:
             labels=row.div.find_all('span')
             labels[0].string=label
@@ -135,6 +207,20 @@ for page,doc in zip(pages,docs):
             row.button['data-setting']=key
             row.button['aria-checked']='false'
         kill.insert_after(limit)
+        main.select_one('[data-setting=allowLan]').parent.replace_with(BeautifulSoup("""
+        <div id="lan-settings" class="setting-row">
+          <div class="lan-heading">
+            <div><strong>LAN sharing</strong><p>Share the HTTP and SOCKS5 proxy with devices on a trusted Wi-Fi or Ethernet network.</p></div>
+            <button type="button" id="allow-lan" role="switch" aria-checked="false" aria-label="Allow LAN sharing"><span></span></button>
+          </div>
+          <div class="lan-fields">
+            <label for="lan-port">LAN port</label>
+            <input id="lan-port" type="number" min="1" max="65535" step="1" value="10808" required>
+            <button type="button" id="lan-apply">Apply</button>
+          </div>
+          <small id="lan-addresses"></small>
+        </div>
+        """,'html.parser'))
         theme=main.select_one('#panel-appearance select')
         theme['id']='theme-select'
         theme['aria-label']='Theme'
@@ -155,6 +241,7 @@ for page,doc in zip(pages,docs):
         dialog=doc.select_one('#sub-dialog')
         root.body.append(dialog.extract())
         dialog.select_one('#input-sub-url')['type']='password'
+        dialog.select_one('#input-sub-url')['placeholder']='Paste your subscription URL or share link'
         dialog.select_one('#input-sub-name').attrs.pop('required',None)
         dialog.select_one('#toggle-auto-update').parent.decompose()
         dialog.select_one('#input-sub-interval').parent.decompose()

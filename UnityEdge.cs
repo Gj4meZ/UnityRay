@@ -18,7 +18,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-[assembly: System.Reflection.AssemblyVersion("0.1.19")]
+[assembly: System.Reflection.AssemblyVersion("0.1.33")]
 [assembly: System.Reflection.AssemblyProduct("UnityRay")]
 [assembly: System.Reflection.AssemblyTitle("UnityRay")]
 
@@ -135,6 +135,9 @@ partial class UnityEdge : Form {
         public string Engine="xray",Theme="default";
         public int Mtu=1400,Selected=0,Server=0,Target=1;
         public bool Iran=true;
+        public bool SimpleMode=true;
+        public bool AllowLan;
+        public int LanPort=10808;
         public bool KillSwitch,WebRtc;
         public int GamingMtu=1380;
         public List<Subscription> Items=new List<Subscription>();
@@ -162,6 +165,27 @@ partial class UnityEdge : Form {
         DwmSetWindowAttribute(Handle,20,ref dark,4);
         DwmSetWindowAttribute(Handle,35,ref caption,4);
     }
+    Rectangle fullBounds;
+    FormWindowState fullWindowState;
+    bool compactWindow;
+    void ApplyWindowLayout(bool compact) {
+        if(compact==compactWindow) return;
+        compactWindow=compact;
+        if(compact) {
+            fullWindowState=WindowState==FormWindowState.Maximized?FormWindowState.Maximized:FormWindowState.Normal;
+            fullBounds=WindowState==FormWindowState.Normal?Bounds:RestoreBounds;
+            var area=Screen.FromRectangle(fullBounds).WorkingArea;
+            WindowState=FormWindowState.Normal;
+            MinimumSize=new Size(360,540);
+            ClientSize=new Size(400,540);
+            Left=Math.Max(area.Left,Math.Min(fullBounds.Left+(fullBounds.Width-Width)/2,area.Right-Width));
+            Top=Math.Max(area.Top,Math.Min(fullBounds.Top+(fullBounds.Height-Height)/2,area.Bottom-Height));
+        } else {
+            MinimumSize=new Size(950,640);
+            Bounds=fullBounds;
+            WindowState=fullWindowState;
+        }
+    }
     UnityEdge() {
         Text="UnityRay";
         Icon=new Icon(typeof(UnityEdge),"UnityEdge.ico");
@@ -185,6 +209,7 @@ partial class UnityEdge : Form {
                     prefs=json.Deserialize<Preferences>(Encoding.UTF8.GetString(bytes));
                     SelectSubscription(prefs.Selected,prefs.Server);
                 }
+                ApplyWindowLayout(prefs.SimpleMode);
                 await InitializeView(view);
                 if(!exiting) monitor.Start();
             } catch(Exception ex) { MessageBox.Show(ex.Message,"UnityEdge"); ExitClient(); }
@@ -291,7 +316,8 @@ partial class UnityEdge : Form {
     }
     string activeRules;
     void Publish() {
-        Send(new {kind="state",busy,status,mode,latest,theme=prefs.Theme,engine=Engine,iran=prefs.Iran && !prefs.KillSwitch,mtu=prefs.Mtu,
+        Send(new {kind="state",busy,status,mode,latest,theme=prefs.Theme,simple=prefs.SimpleMode,engine=Engine,iran=prefs.Iran,mtu=prefs.Mtu,
+            lan=prefs.AllowLan,lanPort=prefs.LanPort,lanAddresses,
             kill=prefs.KillSwitch,rtc=prefs.WebRtc,locked=Locked,browsers=protection==null?0:protection.BrowserCount,
             database=Iran.Database(activeRules),version=typeof(UnityEdge).Assembly.GetName().Version.ToString(3),
             target=prefs.Target,index=prefs.Selected,server=prefs.Server,
@@ -490,6 +516,39 @@ partial class UnityEdge : Form {
 
     System.Threading.CancellationTokenSource delayTest;
     const string DelayUrl="https://www.google.com/generate_204";
+    const string IpLookupUrl="https://ipwho.is/?fields=success,ip,country,country_code";
+    public sealed class PublicIpLookup {
+        public bool success {get;set;}
+        public string ip {get;set;}
+        public string country {get;set;}
+        public string country_code {get;set;}
+    }
+    async Task LookupPublicIp(string request) {
+        if(busy || !Visible || WindowState==FormWindowState.Minimized || (mode<0 && Locked)) return;
+        bool online=mode>=0;
+        var source=meter;
+        var proxy=online && source!=null?source.Subscriptions.Proxy:null;
+        if(online && proxy==null) return;
+        IPAddress address=null;
+        string country=null,code=null;
+        try {
+            var handler=new HttpClientHandler {UseProxy=proxy!=null,AllowAutoRedirect=false,UseCookies=false};
+            if(proxy!=null) handler.Proxy=proxy;
+            using(var client=new HttpClient(handler) {Timeout=TimeSpan.FromSeconds(6),MaxResponseContentBufferSize=4096}) {
+                string body=await client.GetStringAsync(IpLookupUrl);
+                var result=json.Deserialize<PublicIpLookup>(body);
+                if(result!=null && result.success && IPAddress.TryParse(result.ip,out address)) {
+                    country=result.country;
+                    code=result.country_code;
+                }
+            }
+        } catch(HttpRequestException) {}
+        catch(OperationCanceledException) {}
+        catch(ArgumentException) {}
+        catch(InvalidOperationException) {}
+        if(!busy && (mode>=0)==online && source==meter && !(mode<0 && Locked))
+            Send(new {kind="publicIp",request,ip=address==null?null:address.ToString(),country,code});
+    }
     HttpClient liveClient;
     bool measuring;
     readonly Stopwatch pingClock=Stopwatch.StartNew();
@@ -567,6 +626,22 @@ partial class UnityEdge : Form {
         }
         if(r.action=="cancelDelay") {
             if(delayTest!=null) delayTest.Cancel();
+            return;
+        }
+        if(r.action=="layoutPage") {
+            ApplyWindowLayout(prefs.SimpleMode && r.value=="home");
+            return;
+        }
+        if(r.action=="publicIp") {
+            if(prefs.SimpleMode) await LookupPublicIp(r.value);
+            return;
+        }
+        if(r.action=="openWhoer") {
+            try {
+                using(var browser=Process.Start(new ProcessStartInfo("https://whoer.net/") {UseShellExecute=true})) {}
+            } catch(System.ComponentModel.Win32Exception) {
+                Send(new {kind="error",message="Could not open Whoer in your browser."});
+            }
             return;
         }
         if(r.action=="test") {
@@ -657,6 +732,11 @@ partial class UnityEdge : Form {
                     if(r.value!="default") throw new Exception("Unknown theme.");
                     prefs.Theme=r.value;
                     break;
+                case "simpleMode":
+                    prefs.SimpleMode=r.index==1;
+                    ApplyWindowLayout(prefs.SimpleMode);
+                    status=prefs.SimpleMode?"Simple Mode enabled":"Full dashboard enabled";
+                    break;
                 case "gamingMtu":
                     if(r.index<1280 || r.index>1500) throw new Exception("MTU must be 1280–1500.");
                     prefs.GamingMtu=r.index;
@@ -666,12 +746,14 @@ partial class UnityEdge : Form {
                     if(r.index<1280 || r.index>1500) throw new Exception("MTU must be 1280–1500.");
                     prefs.Mtu=r.index;
                     goto case "engine";
+                case "lanSettings":
+                    await SetLanSettings(r.value=="enabled",r.index);
+                    break;
                 case "engine":
                     prefs.Engine=r.value=="xray"?"xray":"sing-box";
                     restart=true;
                     break;
                 case "iran":
-                    if(prefs.KillSwitch) throw new Exception("Kill Switch requires Global Proxy. Disable it to use Iran Direct.");
                     prefs.Iran=r.index==1; restart=true; break;
                 case "check":
                     foreach(string key in new[]{"xray","sing-box"}) {
@@ -713,7 +795,58 @@ partial class UnityEdge : Form {
             Publish();
         }
     }
+    string[] lanAddresses=new string[0];
+    static bool PrivateLanAddress(IPAddress address) {
+        if(address.AddressFamily!=AddressFamily.InterNetwork) return false;
+        byte[] octets=address.GetAddressBytes();
+        return octets[0]==10 || (octets[0]==172 && octets[1]>=16 && octets[1]<=31) ||
+            (octets[0]==192 && octets[1]==168);
+    }
+    static IPAddress[] FindLanAddresses() {
+        return NetworkInterface.GetAllNetworkInterfaces()
+            .Where(n=>n.OperationalStatus==OperationalStatus.Up && !n.Name.StartsWith("UnityEdge-",StringComparison.OrdinalIgnoreCase) &&
+                (n.NetworkInterfaceType==NetworkInterfaceType.Ethernet ||
+                 n.NetworkInterfaceType==NetworkInterfaceType.Wireless80211 ||
+                 n.NetworkInterfaceType==NetworkInterfaceType.GigabitEthernet ||
+                 n.NetworkInterfaceType==NetworkInterfaceType.FastEthernetFx ||
+                 n.NetworkInterfaceType==NetworkInterfaceType.FastEthernetT))
+            .SelectMany(n=>n.GetIPProperties().UnicastAddresses)
+            .Select(entry=>entry.Address).Where(PrivateLanAddress).Distinct().ToArray();
+    }
+    static void CheckListener(IPAddress address,int port) {
+        var listener=new TcpListener(address,port);
+        try {listener.Start();}
+        catch(SocketException) {throw new InvalidOperationException("Proxy address "+address+":"+port+" is already in use or unavailable.");}
+        finally {listener.Stop();}
+    }
+    async Task SetLanSettings(bool enabled,int port) {
+        if(port<1 || port>65535) throw new ArgumentException("LAN port must be between 1 and 65535.");
+        bool oldEnabled=prefs.AllowLan;
+        int oldPort=prefs.LanPort;
+        if(oldEnabled==enabled && oldPort==port) return;
+        if(enabled && mode>=0 && FindLanAddresses().Length==0)
+            throw new InvalidOperationException("Connect to an Ethernet or Wi-Fi network with a private IPv4 address first.");
+        int previousMode=mode;
+        prefs.AllowLan=enabled;
+        prefs.LanPort=port;
+        if(previousMode<0 || (!oldEnabled && !enabled)) return;
+        Exception failure;
+        try {
+            await Switch(previousMode);
+            return;
+        } catch(Exception ex) {failure=ex;}
+        prefs.AllowLan=oldEnabled;
+        prefs.LanPort=oldPort;
+        if(mode<0 && !exiting) {
+            try {await Switch(previousMode);}
+            catch(Exception restore) {
+                throw new InvalidOperationException("Previous LAN settings restored. Reconnect after fixing: "+restore.Message,failure);
+            }
+        }
+        throw new InvalidOperationException("Previous LAN settings restored. "+failure.Message,failure);
+    }
     void Stop(bool retainLock=false) {
+        lanAddresses=new string[0];
         var client=liveClient;
         liveClient=null;
         if(client!=null) client.Dispose();
@@ -767,16 +900,14 @@ partial class UnityEdge : Form {
         string address=Locked && resolvedHost==profile.Host?resolvedAddress:await profile.Resolve(xray);
         if(exiting) return;
         const int port=10808;
-        if(!tun) {
-            var listener=new TcpListener(IPAddress.Loopback,port);
-            try { listener.Start(); }
-            catch(SocketException) { throw new Exception("Local proxy port 10808 is in use or reserved by Windows."); }
-            finally { listener.Stop(); }
-        }
-        bool split=prefs.Iran && !prefs.KillSwitch;
+        var lan=prefs.AllowLan?FindLanAddresses():new IPAddress[0];
+        CheckListener(IPAddress.Loopback,port);
+        foreach(var host in lan) CheckListener(host,prefs.LanPort);
+        bool split=prefs.Iran;
         string rules=split?Iran.ForCore(xray):null;
         var counters=new TrafficMeter(xray,split);
-        string config=counters.Configure(profile.Config(xray,tun,address,port,mtu,rules,gaming),tun,prefs.KillSwitch);
+        var lanHosts=lan.Select(ip=>ip.ToString()).ToArray();
+        string config=counters.Configure(profile.Config(xray,tun,address,port,mtu,rules,gaming,lanHosts,prefs.LanPort),tun,prefs.KillSwitch);
         await ValidateConfig(profile,config,rules);
         if(exiting) return;
         string adapter=Profile.Adapter(xray,gaming);
@@ -794,14 +925,17 @@ partial class UnityEdge : Form {
                 if(exiting) return;
                 if(protection!=null && protection.Lost) throw new Exception("Windows network protection stopped.");
                 if(process.HasExited) throw new Exception("Core startup failed. Check transport, credentials and adapter permissions.");
-                bool ready=tun ? NetworkInterface.GetAllNetworkInterfaces().Any(n=>n.Name==adapter && n.OperationalStatus==OperationalStatus.Up)
-                    : IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Any(endpoint=>endpoint.Port==port && endpoint.Address.Equals(IPAddress.Loopback));
+                var listeners=IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners();
+                bool ready=listeners.Contains(new IPEndPoint(IPAddress.Loopback,port)) &&
+                    lan.All(host=>listeners.Contains(new IPEndPoint(host,prefs.LanPort))) &&
+                    (!tun || NetworkInterface.GetAllNetworkInterfaces().Any(n=>n.Name==adapter && n.OperationalStatus==OperationalStatus.Up));
                 if(!ready) continue;
                 if(tun && prefs.KillSwitch) protection.AllowTunnel(adapter);
                 if(target==4) await proxifier.Start(port);
                 else if(target==1) ProxyGuard.Enable();
                 else if(target==0) ProxyGuard.Clear();
                 mode=target;
+                lanAddresses=lanHosts;
                 activeRules=rules;
                 if(target!=4) counters.Apps=new AppUsage(tun,port,process.Id,xray && elevated);
                 meter=counters;

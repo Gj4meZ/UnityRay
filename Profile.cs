@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Web.Script.Serialization;
@@ -64,27 +65,29 @@ partial class Profile {
     public static string Adapter(bool xray,bool gaming) {
         return (gaming?"UnityEdge-Game-":"UnityEdge-")+(xray?"Xray":"sing");
     }
-    public string Config(bool xray,bool tun,string address,int local,int mtu=1400,string rulesDir=null,bool gaming=false) {
+    public string Config(bool xray,bool tun,string address,int local,int mtu=1400,string rulesDir=null,bool gaming=false,IEnumerable<string> lanAddresses=null,int lanPort=10808) {
         bool gameTunnel=tun && gaming;
         var json=new JavaScriptSerializer();
         const string listen="127.0.0.1";
         if(xray) {
             var sniffing=new {enabled=rulesDir!=null,destOverride=new[]{"http","tls","quic"},routeOnly=true};
-            object input=new {listen,port=local,protocol="socks",settings=new {udp=true,ip=listen},sniffing};
-            if(tun) input=new {protocol="tun",tag="unity-tun",sniffing,settings=new {
+            var inputs=new List<object> {new {listen,port=local,protocol="socks",settings=new {udp=true,ip=listen},sniffing}};
+            foreach(string host in lanAddresses??Enumerable.Empty<string>())
+                inputs.Add(new {listen=host,port=lanPort,protocol="socks",settings=new {udp=true,ip=host},sniffing});
+            if(tun) inputs.Insert(0,new {protocol="tun",tag="unity-tun",sniffing,settings=new {
                 name=Adapter(true,gameTunnel),mtu,
                 gateway=new[]{"172.28.254.1/30","fd76:554e:6974::1/126"},
                 dns=new[]{"1.1.1.1","1.0.0.1"},
                 autoSystemRoutingTable=new[]{"0.0.0.0/0","::/0"},
                 autoOutboundsInterface="auto",autoSystemWfpBlockLeak=new[]{"dns"}
-            }};
+            }});
             var proxy=json.Deserialize<Map>(json.Serialize(Outbound(true,address)));
             proxy["tag"]="proxy";
             var policy=new Map();
             if(gameTunnel) policy["levels"]=new Map{{"0",new {connIdle=300,bufferSize=64}}};
-            if(rulesDir==null) return json.Serialize(new {policy,inbounds=new[]{input},outbounds=new[]{proxy}});
+            if(rulesDir==null) return json.Serialize(new {policy,inbounds=inputs,outbounds=new[]{proxy}});
             return json.Serialize(new {
-                policy,inbounds=new[]{input}, outbounds=new object[]{proxy,new {protocol="freedom",tag="direct"}},
+                policy,inbounds=inputs, outbounds=new object[]{proxy,new {protocol="freedom",tag="direct"}},
                 routing=new {domainStrategy="IPOnDemand",rules=new object[]{
                     new {type="field",domain=new[]{"domain:ir","geosite:category-ir"},outboundTag="direct"},
                     new {type="field",ip=new[]{"geoip:ir"},outboundTag="direct"},
@@ -92,11 +95,13 @@ partial class Profile {
                 }}
             });
         }
-        object inbound=new {type="mixed",listen,listen_port=local};
-        if(tun) inbound=new {
+        var inbounds=new List<object> {new {type="mixed",listen,listen_port=local}};
+        foreach(string host in lanAddresses??Enumerable.Empty<string>())
+            inbounds.Add(new {type="mixed",listen=host,listen_port=lanPort});
+        if(tun) inbounds.Insert(0,new {
             type="tun",tag="unity-tun",interface_name=Adapter(false,gameTunnel),mtu,stack="system",address=new[]{"172.28.254.1/30","fd76:554e:6974::1/126"},
             auto_route=true,strict_route=true,udp_timeout=gameTunnel?"5m":"3m",dns_address=new[]{"1.1.1.1","1.0.0.1"}
-        };
+        });
         object outbound=Outbound(false,address);
         if(rulesDir!=null) {
             ((Map)outbound)["tag"]="proxy";
@@ -104,7 +109,7 @@ partial class Profile {
                 type="local",format="binary",tag,path=System.IO.Path.Combine(rulesDir,tag+".srs")
             }).ToArray();
             return json.Serialize(new {
-                inbounds=new[]{inbound},outbounds=new[]{outbound,new {type="direct",tag="direct"}},
+                inbounds,outbounds=new[]{outbound,new {type="direct",tag="direct"}},
                 dns=new {servers=new[]{new {type="udp",tag="dns",server="1.1.1.1",detour="proxy"}}},
                 route=new {auto_detect_interface=true,final="proxy",default_domain_resolver="dns",rule_set=sets,
                     rules=new object[]{
@@ -117,6 +122,6 @@ partial class Profile {
                     }}
             });
         }
-        return json.Serialize(new {inbounds=new[]{inbound},outbounds=new[]{outbound},route=new {auto_detect_interface=true}});
+        return json.Serialize(new {inbounds,outbounds=new[]{outbound},route=new {auto_detect_interface=true}});
     }
 }

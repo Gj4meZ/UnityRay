@@ -1,8 +1,16 @@
+param(
+    [string]$OutputDirectory = 'dist/UnityRay',
+    [switch]$Release
+)
+
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
 
 $cache = Join-Path $PSScriptRoot '.build'
-$output = Join-Path $PSScriptRoot 'dist/UnityRay'
+$output = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputDirectory)
+if ($Release -and (Test-Path -LiteralPath $output) -and (Get-ChildItem -LiteralPath $output -Force | Select-Object -First 1)) {
+    throw 'Use an empty or new output directory for a release build.'
+}
 New-Item -ItemType Directory -Force -Path $cache,$output | Out-Null
 $webViewFiles = @('Microsoft.Web.WebView2.Core.dll', 'Microsoft.Web.WebView2.WinForms.dll', 'WebView2Loader.dll')
 if ($webViewFiles | Where-Object { -not (Test-Path -LiteralPath (Join-Path $cache $_) -PathType Leaf) }) {
@@ -48,13 +56,26 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 foreach ($dll in $webViewFiles) { Copy-Item -LiteralPath (Join-Path $cache $dll) -Destination $output }
-Copy-Item -LiteralPath 'ui' -Destination $output -Recurse -Force
+$outputUi = Join-Path $output 'ui'
+$outputFlags = Join-Path $outputUi 'flags'
+New-Item -ItemType Directory -Path $outputUi,$outputFlags -Force | Out-Null
+$uiFiles = @(
+    'index.html', 'app.js', 'details.js', 'app.css', 'theme.css', 'logo.png',
+    'fira-mono-latin-400-normal.woff2', 'inter-latin-wght-normal.woff2', 'material-symbols-outlined.woff2',
+    'FiraMono-LICENSE.txt', 'Flags-LICENSE.txt', 'Inter-LICENSE.txt', 'Symbols-LICENSE.txt',
+    'WebView2-LICENSE.txt', 'WebView2-NOTICE.txt'
+)
+foreach ($name in $uiFiles) {
+    Copy-Item -LiteralPath (Join-Path 'ui' $name) -Destination $outputUi
+}
+Get-ChildItem -LiteralPath 'ui/flags' -File -Filter '*.svg' | Copy-Item -Destination $outputFlags
 $cores = Join-Path $output 'cores'
 $proxifier = Join-Path $cores 'proxifier'
 New-Item -ItemType Directory -Path "$proxifier/Proxifier PE/Profiles" -Force | Out-Null
 if (-not (Test-Path -LiteralPath "$cores/xray.txt") -or -not (Test-Path -LiteralPath "$cores/sing-box.txt")) {
     Expand-Archive -LiteralPath 'cores/offline/cores-windows-x64.zip' -DestinationPath $cores -Force
 }
+Expand-Archive -LiteralPath 'cores/offline/iran-rules.zip' -DestinationPath "$cores/iran-bundled" -Force
 if (-not (Test-Path -LiteralPath "$proxifier/Proxifier PE/Proxifier.exe")) {
     Expand-Archive -LiteralPath 'cores/offline/ProxifierPE342.zip' -DestinationPath $proxifier -Force
 }

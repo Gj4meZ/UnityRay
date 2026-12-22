@@ -8,18 +8,24 @@ using System.Text;
 using System.Web.Script.Serialization;
 
 static class Iran {
-    static string marker=Path.Combine(Cores.Root,"iran.txt");
+    static readonly string marker=Path.Combine(Cores.Root,"iran.txt");
+    static readonly string bundled=Path.Combine(Cores.Root,"iran-bundled");
+    static readonly string[] Files={"geoip.dat","geosite.dat","geoip-ir.srs","geosite-category-ir.srs"};
     public static string Current {
         get {
-            if(!File.Exists(marker)) throw new Exception("Update Iran rules first.");
-            string name=File.ReadAllText(marker).Trim();
-            Guid id;
-            if(!name.StartsWith("iran-") || !Guid.TryParseExact(name.Substring(5),"N",out id))
-                throw new Exception("Invalid Iran rules folder. Update from GitHub in Routing.");
-            return Path.Combine(Cores.Root,name);
+            try {
+                if(File.Exists(marker)) {
+                    string name=File.ReadAllText(marker).Trim();
+                    Guid id;
+                    if(name.StartsWith("iran-",StringComparison.Ordinal) && Guid.TryParseExact(name.Substring(5),"N",out id)) {
+                        string updated=Path.Combine(Cores.Root,name);
+                        if(Files.All(file=>Inspect(updated,file)==null)) return updated;
+                    }
+                }
+            } catch(IOException) {} catch(UnauthorizedAccessException) {}
+            return bundled;
         }
     }
-    static readonly string[] Files={"geoip.dat","geosite.dat","geoip-ir.srs","geosite-category-ir.srs"};
     static string Inspect(string folder,string name) {
         if(folder==null) return "Missing";
         try {

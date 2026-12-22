@@ -8,6 +8,7 @@ let latency = [], samples = [], logs = [], paused = false, level = 'all';
 let sorting = false, favoritesOnly = false;
 const favorites = new Set();
 let sampledAt=0;
+let ipRoute='', ipRequest=0;
 
 function send(action, value='', index=0, name='') {
     bridge.postMessage({action,value,index,name});
@@ -44,12 +45,92 @@ function notify(message,kind='info') {
 }
 function navigate() {
     if(id('server-picker').matches(':popover-open')) id('server-picker').hidePopover();
+    if(id('simple-menu').matches(':popover-open')) id('simple-menu').hidePopover();
     const page = location.hash.slice(1) || 'home';
     all('main').forEach(main=>main.hidden=main.id!==page);
     all('aside a').forEach(link=>link.toggleAttribute('aria-current',link.hash==='#'+page));
+    applyViewMode();
+    updatePublicIp();
+    if(state?.simple) send('layoutPage',page);
+}
+function applyViewMode() {
+    const simple=Boolean(state?.simple);
+    const home=id('home');
+    const compact=simple && !home.hidden;
+    if(compact!==document.body.classList.contains('simple-home')) {
+        const modes=id('home-mode');
+        const selectors=id('home-selectors');
+        const activity=id('live-apps');
+        const controls=id('simple-controls');
+        const traffic=id('home-traffic');
+        if(compact) {
+            id('view-toolbar').after(modes);
+            traffic.after(selectors);
+            id('workspace').append(controls);
+            id('home-options').after(activity);
+        } else {
+            selectors.prepend(modes);
+            id('view-toolbar').after(selectors);
+            traffic.append(activity);
+            traffic.after(controls);
+        }
+        document.body.classList.toggle('simple-home',compact);
+        id('simple-network').hidden=!compact;
+        id('simple-whoer').hidden=!compact;
+        id('simple-ports').hidden=!compact;
+        home.scrollTop=0;
+    }
+    id('simple-mode').setAttribute('aria-pressed',String(simple));
+    text('simple-mode',simple?'Full dashboard':'Simple Mode');
+    if(!simple) {
+        home.classList.remove('show-options');
+        id('simple-more').setAttribute('aria-expanded','false');
+        text('simple-more','Options');
+    }
 }
 window.onhashchange = navigate;
 navigate();
+click('simple-mode',()=>send('simpleMode','',state.simple?0:1));
+click('simple-whoer',()=>send('openWhoer'));
+click('simple-lan',()=>{
+    tab('network');
+    location.hash='settings';
+});
+function updatePublicIp(refresh=false) {
+    const compact=Boolean(state?.simple && !id('home').hidden);
+    const online=compact && state.mode>=0;
+    const current=!compact?'':online?'online:'+state.session:state.locked?'locked':'offline';
+    if(current!==ipRoute) {
+        ipRoute=current;
+        ipRequest++;
+        text('simple-ip-label',online?'VPN IP':'Public IP');
+        text('simple-ip-value',current==='locked'?'Network locked':'—');
+        id('simple-ip-flag').hidden=true;
+        refresh=true;
+    }
+    if(refresh && current && current!=='locked' && !state.busy && !document.hidden)
+        send('publicIp',String(++ipRequest));
+}
+setInterval(()=>updatePublicIp(true),60000);
+document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden) updatePublicIp(true);
+});
+const menuButton=enable(id('simple-menu-button'));
+id('simple-menu').addEventListener('toggle',event=>{
+    menuButton.setAttribute('aria-expanded',String(event.newState==='open'));
+});
+click('simple-more',()=>{
+    const home=id('home');
+    const open=home.classList.toggle('show-options');
+    id('simple-more').setAttribute('aria-expanded',String(open));
+    text('simple-more',open?'Hide options':'Options');
+    if(open) {
+        const behavior=matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth';
+        id('home-selectors').scrollIntoView({behavior,block:'start'});
+    } else {
+        home.scrollTop=0;
+    }
+});
 all('[role=switch]').forEach(toggle=>toggle.setAttribute('aria-checked','false'));
 const closeToTray=document.querySelector('[data-setting="trayOnClose"]');
 closeToTray.setAttribute('aria-checked','true');
@@ -193,6 +274,7 @@ const progressBar=node('progress','');
 progressBody.append(progressLabel,progressCounts,progressBar);
 const orbit=node('div','','orbit');
 let completionTimer;
+let pickerTestProgress=null;
 orbit.append(symbol('check'));
 const cancelDelay=button('',()=>send('cancelDelay'));
 cancelDelay.append(symbol('close'));
@@ -217,14 +299,26 @@ enable(id('server-search')).oninput=renderServers;
 const picker=id('server-picker');
 const trigger=enable(id('quick-server-select'));
 const query=id('picker-query');
-const updateSub=button('Update Subscription',e=>{
-    e.stopPropagation();
+const updateSub=button('',()=>{
     updateSub.classList.add('refreshing');
     send('refresh','',state.index);
 });
 updateSub.id='home-refresh';
-updateSub.prepend(symbol('sync'));
-updateSub.title='Update subscription';
+updateSub.type='button';
+updateSub.setAttribute('aria-label','Update subscription');
+const updateIcon=symbol('sync');
+updateIcon.setAttribute('aria-hidden','true');
+updateSub.append(updateIcon);
+id('picker-actions-row').append(updateSub);
+const pickerTest=enable(id('picker-test'));
+pickerTest.onclick=()=>pickerTestProgress?send('cancelDelay'):requestDelay();
+function renderPickerTest() {
+    const progress=pickerTestProgress;
+    pickerTest.disabled=Boolean(!progress && (state?.busy || !state?.nodes.length));
+    pickerTest.textContent=progress?'Cancel':'Test All';
+    pickerTest.title=progress?'Cancel delay test':'Measure HTTPS delay for every server in the selected subscription';
+    if(progress) text('picker-count',progress.completed+' / '+progress.total);
+}
 function populatePicker() {
     const term=query.value.trim().toLowerCase();
     const list=id('picker-list');
@@ -235,7 +329,7 @@ function populatePicker() {
         const score=i=>latency[i]>=0?latency[i]:Infinity;
         rows.sort((a,b)=>score(a.i)-score(b.i));
     }
-    text('picker-count',rows.length+(rows.length===1?' server':' servers'));
+    if(!pickerTestProgress) text('picker-count',rows.length+(rows.length===1?' server':' servers'));
     rows.forEach(({item,i})=>{
         const info=serverIdentity(item.name);
         const row=button('',()=>{
@@ -244,12 +338,16 @@ function populatePicker() {
             trigger.focus();
         });
         row.className='server-option';
+        row.title=info.name;
         row.setAttribute('aria-pressed',String(i===state.server));
         const identity=node('span','','picker-identity');
         identity.append(node('strong',info.name),node('small',item.protocol+' · '+item.transport));
         const delay=node('span',realDelay(i),'option-delay');
         delay.dataset.index=i;
-        row.append(serverFlag(info),identity,delay,symbol(i===state.server?'check':''));
+        const selected=symbol('check');
+        selected.classList.add('picker-check');
+        selected.setAttribute('aria-hidden','true');
+        row.append(serverFlag(info),identity,delay,selected);
         list.append(row);
     });
     if(!list.childElementCount) list.append(node('p','No matching servers'));
@@ -269,22 +367,33 @@ picker.onkeydown=e=>{
     const next=rows.indexOf(e.target)+(e.key==='ArrowDown'?1:-1);
     (next<0?query:rows[Math.min(rows.length-1,next)]).focus();
 };
-picker.ontoggle=()=>trigger.setAttribute('aria-expanded',String(picker.matches(':popover-open')));
-trigger.onclick=()=>{
-    if(!state.nodes.length) {location.hash='subscriptions';openImport();return;}
+picker.ontoggle=()=>{
+    const open=picker.matches(':popover-open');
+    trigger.setAttribute('aria-expanded',String(open));
+    if(open) {
+        query.focus({preventScroll:true});
+        picker.querySelector('.server-option[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
+    }
+};
+trigger.onclick=event=>{
+    if(!state.nodes.length) {event.preventDefault();location.hash='subscriptions';openImport();return;}
+    if(picker.matches(':popover-open')) return;
     query.value='';
     populatePicker();
-    const box=trigger.getBoundingClientRect();
-    const width=Math.min(innerWidth-32,Math.max(395,box.width));
-    const below=innerHeight-box.bottom-22;
-    const above=box.top-22;
-    const openUp=below<240 && above>below;
-    Object.assign(picker.style,{width:width+'px',left:Math.min(innerWidth-width-16,box.left)+'px',
+    const compact=document.body.classList.contains('simple-home');
+    const box=(compact?trigger.closest('.picker-area'):trigger).getBoundingClientRect();
+    const width=Math.min(innerWidth-24,compact?box.width:340);
+    const maxHeight=compact?240:328;
+    const below=innerHeight-box.bottom-18;
+    const above=box.top-18;
+    const openUp=below<maxHeight && above>below;
+    const available=Math.min(maxHeight,openUp?above:below);
+    // Compact picker has 80px of chrome and 40px per server.
+    const height=compact && available>=120?80+40*Math.floor((available-80)/40):available;
+    const left=Math.max(12,Math.min(innerWidth-width-12,box.left+(box.width-width)/2));
+    Object.assign(picker.style,{width:width+'px',left:left+'px',
         top:openUp?'auto':(box.bottom+6)+'px',bottom:openUp?(innerHeight-box.top+6)+'px':'auto',
-        maxHeight:Math.min(395,openUp?above:below)+'px'});
-    picker.showPopover();
-    query.focus({preventScroll:true});
-    picker.querySelector('.server-option[aria-pressed=true]')?.scrollIntoView({block:'nearest'});
+        maxHeight:height+'px'});
 };
 window.addEventListener('resize',()=>picker.hidePopover());
 id('subscription-bar').onclick=()=>location.hash='subscriptions';
@@ -318,13 +427,13 @@ function renderProtection(online) {
     for(const [control,,key] of protectionControls) {
         control.setAttribute('aria-checked',String(state[key]));
         control.disabled=state.busy||online||held;
-        control.title=online||held?'Disconnect or release the lock to change protection':
-            key==='kill'?'Blocks traffic outside UnityEdge and temporarily disables Iran Direct':'Blocks browser UDP, including QUIC and some calls';
+        if(!control.closest('.quick-option')) {
+            control.title=online||held?'Disconnect or release the lock to change protection':
+                key==='kill'?'Blocks traffic outside UnityRay. Iran Direct uses the active core.':'Blocks browser UDP, including QUIC and some calls';
+        }
     }
-    shortcuts[1].disabled=state.kill;
-    shortcuts[1].title=state.kill?'Kill Switch requires Global Proxy':'Iran Direct';
     const notes=[];
-    if(state.kill) notes.push(state.locked?'Kill Switch active':'Kill Switch on next connect','Global Proxy');
+    if(state.kill) notes.push(state.locked?'Kill Switch active':'Kill Switch on next connect');
     if(state.rtc) notes.push(online?'WebRTC Limiter · '+state.browsers+' browser paths':'WebRTC Limiter · browser UDP blocked on connect');
     id('protection-strip').hidden=!notes.length;
     id('protection-strip').classList.toggle('blocked',held);
@@ -382,8 +491,38 @@ function tab(key) {
 all('[data-tab]').forEach(el=>enable(el).onclick=()=>tab(el.dataset.tab));
 tab('tun');
 enable(id('tun-mtu'));
+const lanToggle=enable(id('allow-lan'));
+const lanPort=enable(id('lan-port'));
+let applyingLan=false;
+click('allow-lan',()=>{
+    const enabled=lanToggle.getAttribute('aria-checked')==='true';
+    lanToggle.setAttribute('aria-checked',String(!enabled));
+});
+function applyLan() {
+    if(!lanPort.reportValidity() || lanPort.value==='') {
+        lanPort.focus();
+        return;
+    }
+    applyingLan=true;
+    send('lanSettings',lanToggle.getAttribute('aria-checked')==='true'?'enabled':'disabled',Number(lanPort.value));
+}
+click('lan-apply',applyLan);
+function renderLan(previous) {
+    const applied=applyingLan && previous?.busy && !state.busy;
+    if(applied) applyingLan=false;
+    if(!previous || applied || previous.lan!==state.lan || previous.lanPort!==state.lanPort) {
+        lanToggle.setAttribute('aria-checked',String(state.lan));
+        lanPort.value=state.lanPort;
+    }
+    text('simple-lan-value',state.lan?state.lanPort:'OFF');
+    text('lan-addresses',state.lanAddresses?.length?
+        state.lanAddresses.map(ip=>ip+':'+state.lanPort).join(' · '):
+        !state.lan?'LAN sharing is off.':state.mode>=0?'No private IPv4 address found. Reconnect after joining Wi-Fi or Ethernet.':'Addresses appear after connecting.');
+    for(const control of [lanToggle,lanPort,id('lan-apply')]) control.disabled=state.busy;
+}
 click('btn-save-settings',()=>{
-    if(!id('panel-appearance').hidden) send('theme',themeSelect.value);
+    if(!id('panel-network').hidden) applyLan();
+    else if(!id('panel-appearance').hidden) send('theme',themeSelect.value);
     else send('settings',engineName(engineSelect.value),Number(id('tun-mtu').value));
 });
 for(const key of ['mtu-slider','mtu-input']) {
@@ -477,6 +616,10 @@ function renderDashboardDelay() {
     el.style.color=!online||liveDelay==null?'':liveDelay<0?'#fdabb8':liveDelay<150?'#58e3bf':'#ffcf81';
     el.title=online?'HTTPS via '+state.engine+' · www.google.com/generate_204 · every 5 seconds':
         'HTTPS via '+state.engine+' · Best of two · www.google.com/generate_204';
+    const compactValue=id('simple-ping-value');
+    compactValue.textContent=online?el.textContent:'—';
+    compactValue.style.color=online?el.style.color:'';
+    id('simple-ping').title=online?el.title:'Connect to measure live ping';
 }
 function render(next) {
     if(next.busy && picker.matches(':popover-open')) picker.hidePopover();
@@ -490,7 +633,16 @@ function render(next) {
         started=null;
         resetTraffic();
     }
+    const previous=state;
+    const finished=previous?.busy && !next.busy;
     state=next;
+    applyViewMode();
+    renderLan(previous);
+    updatePublicIp(Boolean(finished && id('simple-ip-value').textContent==='—'));
+    const mode=state.mode>=0?state.mode:state.target;
+    const coreName=state.engine==='xray'?'Xray':'sing-box';
+    text('simple-selection',mode===3?'Gaming · '+coreName:coreName);
+    id('simple-mode').disabled=state.busy;
     applyTheme(state.theme);
     text('app-version',state.version || '');
 
@@ -529,10 +681,19 @@ function render(next) {
     id('server-latency').parentElement.hidden=!item;
     id('subscription-bar').replaceChildren(subscriptionInfo(state.index,true));
     text('picker-source',state.subs[state.index]||'');
+    const usage=usageDetails(state.usage?.[state.index]||'');
+    id('picker-subscription').hidden=!state.subs[state.index];
+    updateSub.hidden=!state.subs[state.index];
+    for(const [key,value] of [
+        ['picker-used',usage.usedVolume],['picker-remaining',usage.remainingVolume],['picker-days',usage.daysLeft]
+    ]) {
+        text(key,value||'—');
+        id(key).title=value||'Unavailable';
+    }
     if(!state.busy) updateSub.classList.remove('refreshing');
     updateSub.disabled=state.busy || !state.canRefresh;
     updateSub.title=state.canRefresh?'Update subscription':'Select an HTTPS subscription to update';
-    id('subscription-bar').append(updateSub);
+    renderPickerTest();
     all('[data-mode]').forEach(el=>{
         const selected=modeIds[el.dataset.mode]===(state.target===3?2:state.target);
         el.classList.toggle('active',selected);
@@ -562,6 +723,15 @@ function render(next) {
 bridge.addEventListener('message',({data})=>{
     if(data.kind==='pending') notify(data.message);
     if(data.kind==='state') render(data);
+    if(data.kind==='publicIp' && data.request===String(ipRequest) && ipRoute && ipRoute!=='locked') {
+        text('simple-ip-value',data.ip||'Unavailable');
+        const flag=id('simple-ip-flag');
+        flag.hidden=!data.ip || !/^[A-Z]{2}$/.test(data.code||'');
+        if(!flag.hidden) {
+            flag.replaceChildren(serverFlag({code:data.code}));
+            flag.title=data.country||data.code;
+        }
+    }
     if(data.kind==='liveDelay' && state?.mode>=0 && state.session===data.session) {
         liveDelay=data.delay;
         renderDashboardDelay();
@@ -577,6 +747,8 @@ bridge.addEventListener('message',({data})=>{
         }
     }
     if(data.kind==='testing') {
+        pickerTestProgress={completed:data.completed,total:data.total};
+        renderPickerTest();
         clearTimeout(completionTimer);
         delayProgress.classList.remove('complete');
         cancelDelay.hidden=false;
@@ -602,6 +774,10 @@ bridge.addEventListener('message',({data})=>{
         renderDashboardDelay();
     }
     if(data.kind==='testEnd') {
+        pickerTestProgress=null;
+        renderPickerTest();
+        if(picker.matches(':popover-open')) populatePicker();
+        else if(data.completed && !data.failed && document.body.classList.contains('simple-home')) notify(data.message,'success');
         if(data.completed) {
             delayProgress.classList.add('complete');
             cancelDelay.hidden=true;

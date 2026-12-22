@@ -3,14 +3,16 @@
 *.zip
 *.previous
 *.ico
-*.zip
 .build/
 dist/
 node_modules/
 ui-tools/theme.cjs
+profiles.bin
+profiles.bin.tmp
 cores/*
 !cores/unityfier.ppx
 !cores/offline/
 !cores/offline/cores-windows-x64.zip
+!cores/offline/iran-rules.zip
 !cores/offline/ProxifierPE342.zip
 !cores/offline/proxifier-v3-template.ppx

@@ -5,8 +5,8 @@ UnityRay is a Windows x64 VPN and proxy client that can switch between Xray and 
 ## Getting started
 
 1. Install the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) if Windows does not already have it.
-2. Build the client as described below, then open `dist/UnityRay/UnityRay.exe`. The build includes Xray and sing-box and can use them without downloading a core on first run.
-3. In **Routing**, choose **Update from GitHub** to install Iran rules. If the rules are unavailable, select **Global Proxy** to connect with the bundled cores.
+2. Download the installer or portable ZIP from [Releases](https://github.com/Gj4meZ/UnityRay/releases/latest). Run the installer and open UnityRay from Start, or extract the entire ZIP and open UnityRay.exe. Both include Xray and sing-box. Both use the current Windows user's local settings.
+3. **Iran Direct** can use the bundled GeoIP and GeoSite data on the first connection. Use **Routing → Update from GitHub** whenever you want to refresh the rules. A missing or incomplete update falls back to the bundled data.
 4. Import your subscription, select a server, and connect.
 
 | Mode | Behavior |
@@ -18,9 +18,12 @@ UnityRay is a Windows x64 VPN and proxy client that can switch between Xray and 
 
 **Gaming** includes a separate TUN preset. **Live Ping** is an HTTPS delay measurement through the active core. With **Iran Direct** selected, Iran rules send matching traffic directly and send other traffic through the proxy.
 
+In **Simple Mode**, public IP and country are looked up via [ipwho.is](https://ipwhois.io/documentation). UnityRay uses the selected core while connected and the current Windows network while disconnected.
+
 ## Privacy controls
 
-- **Kill Switch** requires administrator access and uses Global Proxy while enabled. If traffic stays blocked after a disconnect, use **Release lock** in the dashboard.
+- **Kill Switch** requires administrator access and can be used with **Iran Direct**. Matching traffic still exits directly through the active core. If traffic stays blocked after a disconnect, use **Release lock** in the dashboard.
+- **LAN sharing** is off by default. Enable it in **Settings → Network** on a trusted network to share the proxy on port `10808` or a custom port. Windows Firewall may need to allow incoming traffic on that port. Applying a LAN change while connected restarts the core.
 - **WebRTC Limiter** restricts non-local UDP for detected browsers during the connection. Calls and QUIC may be affected. It does not cover every way a browser or application can disclose an IP address.
 
 ## Build from source
@@ -34,6 +37,8 @@ On Windows x64, run the following in PowerShell from the repository root.
 The script uses the .NET Framework 4.x C# compiler and fetches the pinned WebView2 SDK from NuGet when needed. It puts the app, UI, and dependencies in `dist/UnityRay/`. Keep that folder together when moving the build. Core updates are available from the **Cores** page.
 
 The generated frontend is in `ui/`. To regenerate it from `ui-templates/`, install Python and Beautiful Soup and run `python ui-tools/prepare.py`.
+
+For distribution, build into a fresh folder with `.\build.ps1 -Release -OutputDirectory dist/release`. Package that output folder only. Imported subscriptions are stored separately in the current user's local app data.
 
 ## Third-party components
 
