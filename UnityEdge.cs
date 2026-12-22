@@ -1,0 +1,815 @@
+using System.IO;
+using System.Collections.Generic;
+using System.Web.Script.Serialization;
+using System.Security.Cryptography;
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.WinForms;
+using System;
+using System.Diagnostics;
+using System.Drawing;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Net.NetworkInformation;
+using System.Net.Sockets;
+using System.Runtime.InteropServices;
+using System.Security.Principal;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+
+[assembly: System.Reflection.AssemblyVersion("0.1.18")]
+[assembly: System.Reflection.AssemblyProduct("UnityRay")]
+[assembly: System.Reflection.AssemblyTitle("UnityRay")]
+
+partial class UnityEdge : Form {
+    [DllImport("advapi32.dll",SetLastError=true)]
+    static extern bool GetTokenInformation(IntPtr token,int infoClass,out int value,int length,out int returned);
+    static bool IsElevated() {
+        using(var identity=WindowsIdentity.GetCurrent()) {
+            int elevated,length;
+            const int TokenElevation=20;
+            if(GetTokenInformation(identity.Token,TokenElevation,out elevated,sizeof(int),out length))
+                return elevated!=0;
+            return new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator);
+        }
+    }
+    static readonly bool elevated=IsElevated();
+    const string UpgradeEvent=@"Local\UnityEdge.Upgrade";
+    bool resumeTun;
+    [STAThread]
+    static void Main(string[] args) {
+        try {StartSingleInstance(args);}
+        catch(UnauthorizedAccessException ex) {
+            MessageBox.Show("Access denied. If UnityEdge is already running as administrator, open it from the tray.\n"+ex.Message,"UnityEdge");
+        }
+    }
+    static void StartSingleInstance(string[] args) {
+        bool resume=elevated && args.Length==1 && args[0]=="--resume-tun";
+        using(var activate=new System.Threading.EventWaitHandle(false,System.Threading.EventResetMode.AutoReset,@"Local\UnityEdge.Show"))
+        using(var mutex=new System.Threading.Mutex(false,"Local\\UnityEdge.Client")) {
+            try {
+                if(!mutex.WaitOne(0)) {
+                    if(!resume) {
+                        System.Threading.EventWaitHandle request;
+                        if(!elevated || !System.Threading.EventWaitHandle.TryOpenExisting(UpgradeEvent,out request)) {
+                            activate.Set();
+                            return;
+                        }
+                        using(request) request.Set();
+                    }
+                    if(!mutex.WaitOne(8000)) {
+                        activate.Set();
+                        MessageBox.Show("UnityEdge is still running. Choose Close from the tray before restarting as administrator.","UnityEdge");
+                        return;
+                    }
+                }
+            } catch(System.Threading.AbandonedMutexException) {
+                // The previous owner exited without releasing the mutex. We own it now.
+            }
+            try {
+                RunClient(activate,resume);
+            } finally {mutex.ReleaseMutex();}
+        }
+    }
+    static void RunClient(System.Threading.EventWaitHandle activate,bool resume) {
+        using(var upgrade=elevated?null:new System.Threading.EventWaitHandle(false,System.Threading.EventResetMode.AutoReset,UpgradeEvent)) {
+            ProxyGuard.Recover();
+            ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
+            Application.EnableVisualStyles();
+            using(var app=new UnityEdge()) {
+                app.resumeTun=resume;
+                app.monitor.Tick+=(s,e)=>{
+                    if(upgrade!=null && upgrade.WaitOne(0)) {
+                        if(!app.busy && app.process==null && app.delayTest==null) app.ExitClient();
+                        else app.RestoreWindow();
+                        return;
+                    }
+                    if(activate.WaitOne(0)) app.RestoreWindow();
+                };
+                Application.Run(app);
+            }
+        }
+    }
+
+
+    static WebView2 NewView() {return new WebView2 {Dock=DockStyle.Fill,DefaultBackgroundColor=Color.FromArgb(14,19,35)};}
+    WebView2 view=NewView();
+    bool recovering;
+    DateTime lastRecovery;
+    readonly JavaScriptSerializer json=new JavaScriptSerializer { MaxJsonLength=16000000 };
+    readonly Timer monitor=new Timer {Interval=1000};
+    readonly string folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"UnityEdge");
+    const string origin="https://unityedge.local/";
+    readonly NotifyIcon tray=new NotifyIcon();
+    readonly ContextMenuStrip trayMenu=new ContextMenuStrip();
+    bool exiting;
+    void RestoreWindow() {
+        if(exiting) return;
+        Show();
+        if(WindowState==FormWindowState.Minimized) WindowState=FormWindowState.Normal;
+        Activate();
+        view.Focus();
+    }
+    void ExitClient() {
+        exiting=true;
+        Close();
+    }
+    Process process;
+    int mode=-1;
+    readonly ProxifierSession proxifier=new ProxifierSession();
+    TrafficMeter meter;
+    NetworkProtection protection;
+    string resolvedHost,resolvedAddress;
+    bool Locked {get{return protection!=null && protection.Kill && !protection.Lost;}}
+    int session;
+    bool busy,ready;
+    string status="Disconnected";
+    readonly Dictionary<string,string> latest=new Dictionary<string,string>();
+    Profile[] profiles=new Profile[0];
+    string Engine {get{return prefs.Engine;}}
+    class Subscription {
+        public string Name,Source,Body,Usage;
+    }
+    class Preferences {
+        public string Engine="xray",Theme="default";
+        public int Mtu=1400,Selected=0,Server=0,Target=1;
+        public bool Iran=true;
+        public bool KillSwitch,WebRtc;
+        public int GamingMtu=1380;
+        public List<Subscription> Items=new List<Subscription>();
+    }
+    Preferences prefs=new Preferences();
+    string FileName {get{return Path.Combine(folder,"profiles.bin");}}
+    void Save() {
+        byte[] encrypted=ProtectedData.Protect(Encoding.UTF8.GetBytes(json.Serialize(prefs)),null,DataProtectionScope.CurrentUser);
+        File.WriteAllBytes(FileName+".tmp",encrypted);
+        if(File.Exists(FileName)) File.Replace(FileName+".tmp",FileName,null);
+        else File.Move(FileName+".tmp",FileName);
+    }
+    void SelectSubscription(int index,int server=0) {
+        var nodes=prefs.Items.Count==0?new Profile[0]:Profile.Parse(prefs.Items[index].Body);
+        Stop(true);
+        profiles=nodes;
+        prefs.Selected=index;
+        prefs.Server=server>=0 && server<nodes.Length?server:0;
+    }
+    [DllImport("dwmapi.dll")]
+    static extern int DwmSetWindowAttribute(IntPtr window,int key,ref int value,int size);
+    protected override void OnHandleCreated(EventArgs e) {
+        base.OnHandleCreated(e);
+        int dark=1,caption=ColorTranslator.ToWin32(Color.FromArgb(14,19,35));
+        DwmSetWindowAttribute(Handle,20,ref dark,4);
+        DwmSetWindowAttribute(Handle,35,ref caption,4);
+    }
+    UnityEdge() {
+        Text="UnityRay";
+        Icon=new Icon(typeof(UnityEdge),"UnityEdge.ico");
+        StartPosition=FormStartPosition.CenterScreen;
+        ClientSize=new Size(1100,740);
+        MinimumSize=new Size(950,640);
+        Controls.Add(view);
+        trayMenu.Items.Add("Open UnityEdge",null,(s,e)=>RestoreWindow());
+        trayMenu.Items.Add(new ToolStripSeparator());
+        trayMenu.Items.Add("Close",null,(s,e)=>ExitClient());
+        tray.Text=Text;
+        tray.Icon=Icon;
+        tray.ContextMenuStrip=trayMenu;
+        tray.MouseDoubleClick+=(s,e)=>{if(e.Button==MouseButtons.Left) RestoreWindow();};
+        tray.Visible=true;
+        Shown+=async(s,e)=>{
+            try {
+                Directory.CreateDirectory(folder);
+                if(File.Exists(FileName)) {
+                    var bytes=ProtectedData.Unprotect(File.ReadAllBytes(FileName),null,DataProtectionScope.CurrentUser);
+                    prefs=json.Deserialize<Preferences>(Encoding.UTF8.GetString(bytes));
+                    SelectSubscription(prefs.Selected,prefs.Server);
+                }
+                await InitializeView(view);
+                if(!exiting) monitor.Start();
+            } catch(Exception ex) { MessageBox.Show(ex.Message,"UnityEdge"); ExitClient(); }
+        };
+        monitor.Tick+=(s,e)=>{
+            if(exiting) return;
+            if(!busy && protection!=null && protection.Lost) {
+                Stop();
+                status="Protection process stopped. Network filters are no longer active.";
+                Publish();
+            }
+            if(!busy && ProxyGuard.Lost) {
+                Stop(true);
+                status="Proxy guard stopped. Disconnected.";
+                Publish();
+            }
+            if(!busy && process!=null && (process.HasExited || proxifier.Exited)) {
+                Stop(true);
+                status="Core or Proxifier exited unexpectedly.";
+                Publish();
+            }
+            if(ready) {
+                Traffic();
+                if(Visible && WindowState!=FormWindowState.Minimized) UpdateLiveDelay();
+            }
+        };
+        FormClosing+=(s,e)=>{
+            if(!exiting && e.CloseReason==CloseReason.UserClosing) {
+                e.Cancel=true;
+                Hide();
+                return;
+            }
+            exiting=true;
+            ready=false;
+            monitor.Stop();
+            if(delayTest!=null) delayTest.Cancel();
+            tray.Visible=false;
+            Stop();
+        };
+        FormClosed+=(s,e)=>{
+            tray.Dispose();
+            trayMenu.Dispose();
+            monitor.Dispose();
+        };
+    }
+    async Task InitializeView(WebView2 control) {
+        var env=await CoreWebView2Environment.CreateAsync(null,Path.Combine(folder,"WebView"));
+        if(exiting || control!=view) return;
+        await control.EnsureCoreWebView2Async(env);
+        if(exiting || control!=view) return;
+        var web=control.CoreWebView2;
+        web.SetVirtualHostNameToFolderMapping("unityedge.local",Path.Combine(Application.StartupPath,"ui"),CoreWebView2HostResourceAccessKind.Deny);
+        web.Settings.AreDevToolsEnabled=false;
+        web.Settings.IsStatusBarEnabled=false;
+        web.Settings.AreBrowserAcceleratorKeysEnabled=false;
+        web.Settings.IsSwipeNavigationEnabled=false;
+        control.AllowExternalDrop=false;
+        web.Settings.AreDefaultContextMenusEnabled=false;
+        web.Settings.AreHostObjectsAllowed=false;
+        web.Settings.IsZoomControlEnabled=false;
+        web.NavigationStarting+=(sender,args)=>args.Cancel=args.Uri.Split('#')[0]!=origin+"index.html";
+        web.NewWindowRequested+=(sender,args)=>args.Handled=true;
+        web.ProcessFailed+=(sender,args)=>{
+            if(control==view && (args.ProcessFailedKind==CoreWebView2ProcessFailedKind.BrowserProcessExited ||
+                args.ProcessFailedKind==CoreWebView2ProcessFailedKind.RenderProcessExited)) RecoverView();
+        };
+        web.WebMessageReceived+=async(sender,args)=>{
+            if(control==view && !exiting && args.Source.Split('#')[0]==origin+"index.html") await HandleRequest(args.WebMessageAsJson);
+        };
+        web.Navigate(origin+"index.html");
+    }
+    async void RecoverView() {
+        if(recovering || exiting || IsDisposed || Disposing) return;
+        recovering=true;
+        ready=false;
+        try {
+            await Task.Delay(300);
+            if(exiting || IsDisposed) return;
+            if(DateTime.UtcNow-lastRecovery<TimeSpan.FromSeconds(15))
+                throw new InvalidOperationException("WebView2 stopped repeatedly. Disconnecting to protect your settings.");
+            lastRecovery=DateTime.UtcNow;
+            var old=view;
+            view=NewView();
+            old.Dispose();
+            Controls.Add(view);
+            await InitializeView(view);
+        } catch(Exception ex) {
+            if(!exiting) {
+                Stop();
+                MessageBox.Show(ex.Message,"UnityEdge");
+                ExitClient();
+            }
+        } finally {recovering=false;}
+    }
+    void Send(object message) {
+        if(exiting || !ready || IsDisposed || Disposing) return;
+        var payload=json.Serialize(message);
+        try {
+            var web=view.IsDisposed?null:view.CoreWebView2;
+            if(web==null) {RecoverView();return;}
+            web.PostWebMessageAsJson(payload);
+        } catch(InvalidOperationException) {RecoverView();}
+        catch(COMException) {RecoverView();}
+    }
+    string activeRules;
+    void Publish() {
+        Send(new {kind="state",busy,status,mode,latest,theme=prefs.Theme,engine=Engine,iran=prefs.Iran && !prefs.KillSwitch,mtu=prefs.Mtu,
+            kill=prefs.KillSwitch,rtc=prefs.WebRtc,locked=Locked,browsers=protection==null?0:protection.BrowserCount,
+            database=Iran.Database(activeRules),version=typeof(UnityEdge).Assembly.GetName().Version.ToString(3),
+            target=prefs.Target,index=prefs.Selected,server=prefs.Server,
+            subs=prefs.Items.Select(s=>s.Name).ToArray(),
+            canRefresh=prefs.Items.Count>0 && IsRemote(prefs.Items[prefs.Selected].Source),
+            usage=prefs.Items.Select(s=>s.Usage).ToArray(),gaming=prefs.Target==3,gamingMtu=prefs.GamingMtu,session,
+            nodes=profiles.Select(p=>new {name=p.Label,host=p.Host,protocol=p.Protocol,transport=p.Transport}).ToArray(),
+            xray=Cores.Version("xray"),singbox=Cores.Version("sing-box")});
+    }
+    async void Traffic() {
+        var source=meter;
+        if(source==null || source.Reading || mode<0) return;
+        source.Reading=true;
+        try {
+            object sample;
+            try {sample=await Task.Run(()=>source.Read());}
+            catch(Exception) {sample=new {kind="trafficError"};}
+            if(source==meter && ready && !exiting) Send(sample);
+        } finally { source.Reading=false; }
+    }
+    class DownloadedSubscription {
+        public string Body,Usage;
+        public Profile[] Nodes;
+        public IWebProxy Route;
+    }
+    static HttpClient SubscriptionClient(IWebProxy route) {
+        var handler=new HttpClientHandler {
+            UseProxy=route!=null,UseCookies=false,
+            AutomaticDecompression=DecompressionMethods.GZip|DecompressionMethods.Deflate
+        };
+        if(route!=null) handler.Proxy=route;
+        var client=new HttpClient(handler) {MaxResponseContentBufferSize=6000000};
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("v2rayN/7.0");
+        return client;
+    }
+
+    static async Task<DownloadedSubscription> FetchSubscription(Uri url,IWebProxy route,System.Threading.CancellationToken token) {
+        try {
+            using(var client=SubscriptionClient(route))
+            using(var response=await client.GetAsync(url,token)) {
+                if(!response.IsSuccessStatusCode || response.RequestMessage.RequestUri.Scheme!="https") return null;
+                var body=Encoding.UTF8.GetString(await response.Content.ReadAsByteArrayAsync()).TrimStart('\uFEFF');
+                if(String.IsNullOrWhiteSpace(body) || body.TrimStart().StartsWith("<")) return null;
+                var nodes=await Task.Run(()=>Profile.Parse(body),token);
+                IEnumerable<string> values;
+                string usage=response.Headers.TryGetValues("Subscription-Userinfo",out values)?String.Join(";",values):"";
+                return new DownloadedSubscription {Body=body,Nodes=nodes,Usage=usage,Route=route};
+            }
+        } catch(Exception) {return null;}
+    }
+
+    static async Task<DownloadedSubscription> FetchSystemProxy(Uri url,System.Threading.CancellationToken token) {
+        try {
+            var proxy=WebRequest.GetSystemWebProxy();
+            if(proxy.IsBypassed(url) || token.IsCancellationRequested) return null;
+            return await FetchSubscription(url,proxy,token);
+        } catch(Exception) {return null;}
+    }
+
+    async Task<DownloadedSubscription> DownloadSubscription(Uri url) {
+        var routes=meter==null?null:meter.Subscriptions;
+        IWebProxy direct=routes==null?null:routes.Direct;
+        DownloadedSubscription winner=null;
+        using(var timeout=new System.Threading.CancellationTokenSource(15000)) {
+            var pending=new List<Task<DownloadedSubscription>>();
+            if(!Locked) pending.Add(FetchSubscription(url,direct,timeout.Token));
+            var token=timeout.Token;
+            pending.Add(routes!=null?FetchSubscription(url,routes.Proxy,token):Task.Run(()=>FetchSystemProxy(url,token)));
+            var deadline=Task.Delay(-1,token);
+            while(pending.Count>0 && winner==null && !token.IsCancellationRequested) {
+                var next=Task.WhenAny(pending);
+                if(await Task.WhenAny(next,deadline)==deadline) break;
+                var first=await next;
+                pending.Remove(first);
+                winner=await first;
+            }
+            timeout.Cancel();
+        }
+        if(winner==null) throw new Exception("Could not retrieve a valid subscription. Your saved servers were kept.");
+        winner.Usage=await ReadUsage(winner,url);
+        return winner;
+    }
+    async Task<string> ReadUsage(DownloadedSubscription subscription,Uri url) {
+        string header=subscription.Usage;
+        if(header.IndexOf("total=",StringComparison.OrdinalIgnoreCase)>=0 &&
+           header.IndexOf("expire=",StringComparison.OrdinalIgnoreCase)>=0) return header;
+        try {
+            var endpoint=new UriBuilder(url);
+            endpoint.Path=endpoint.Path.TrimEnd('/')+"/info";
+            using(var client=SubscriptionClient(subscription.Route)) {
+                client.Timeout=TimeSpan.FromSeconds(3);
+                var data=json.Deserialize<Dictionary<string,object>>(await client.GetStringAsync(endpoint.Uri));
+                if(data==null) return header;
+                if(data.ContainsKey("data_limit")) header+=";total="+(data["data_limit"]??0);
+                if(data.ContainsKey("used_traffic")) header+=";upload=0;download="+data["used_traffic"];
+                if(data.ContainsKey("expire")) header+=";expire="+(data["expire"]??0);
+            }
+        } catch(HttpRequestException) {} catch(OperationCanceledException) {} catch(ArgumentException) {} catch(InvalidOperationException) {}
+        return header;
+    }
+
+    static int FindServer(Profile[] nodes,Profile current) {
+        var candidates=Enumerable.Range(0,nodes.Length).Where(i=>nodes[i].Protocol==current.Protocol).ToArray();
+        var named=candidates.Where(i=>nodes[i].Label==current.Label).ToArray();
+        if(named.Length==1) return named[0];
+        var matches=(named.Length>0?named:candidates).Where(i=>
+            String.Equals(nodes[i].Host,current.Host,StringComparison.OrdinalIgnoreCase) && nodes[i].Port==current.Port).ToArray();
+        if(matches.Length==1) return matches[0];
+        var exact=matches.Where(i=>nodes[i].Transport==current.Transport).ToArray();
+        return exact.Length==1?exact[0]:-1;
+    }
+    async Task ReplaceSubscription(int index,Subscription item,Profile[] nodes) {
+        if(index!=prefs.Selected) {
+            prefs.Items[index]=item;
+            return;
+        }
+        var previous=prefs.Items[index];
+        int oldServer=prefs.Server;
+        var oldNodes=profiles;
+        int selected=FindServer(nodes,oldNodes[oldServer]);
+        if(selected<0) throw new Exception("Selected server missing or ambiguous. Previous subscription kept.");
+        int activeMode=mode;
+        prefs.Items[index]=item;
+        prefs.Server=selected;
+        profiles=nodes;
+        if(activeMode<0 || previous.Body==item.Body) return;
+        Exception failure;
+        try {
+            await Switch(activeMode);
+            return;
+        } catch(Exception ex) {failure=ex;}
+        prefs.Items[index]=previous;
+        prefs.Server=oldServer;
+        profiles=oldNodes;
+        await Switch(activeMode);
+        throw new Exception("Previous server restored. "+failure.Message);
+    }
+    static bool IsRemote(string source) {
+        string data=source.Trim();
+        return data.StartsWith("https://",StringComparison.OrdinalIgnoreCase) && !Profile.IsProxyLink(data);
+    }
+    async Task Import(string source,string name,int index) {
+        string data=source.Trim();
+        var download=IsRemote(data)?await DownloadSubscription(new Uri(data)):
+            new DownloadedSubscription {Body=data,Nodes=Profile.Parse(data)};
+        var nodes=download.Nodes;
+        var item=new Subscription {Source=source,Body=download.Body,Usage=download.Usage,
+            Name=String.IsNullOrWhiteSpace(name)?nodes[0].Host:name};
+        if(index>=0) {
+            await ReplaceSubscription(index,item,nodes);
+            status="Subscription refreshed";
+            return;
+        }
+        prefs.Items.Add(item);
+        SelectSubscription(prefs.Items.Count-1);
+        status=nodes.Length+" servers loaded";
+    }
+    static Process StartCore(string config,string rules,bool validate,string engine) {
+        bool xray=engine=="xray";
+        string command=xray?"run -c stdin:":"run -c stdin";
+        if(validate) command=xray?"run -test -c stdin:":"check -c stdin";
+        var info=new ProcessStartInfo(Cores.Exe(engine),command) {
+            UseShellExecute=false,CreateNoWindow=true,RedirectStandardInput=true,
+            WorkingDirectory=System.IO.Path.GetDirectoryName(Cores.Exe(engine))
+        };
+        if(xray && rules!=null) info.EnvironmentVariables["XRAY_LOCATION_ASSET"]=rules;
+        var child=Process.Start(info);
+        try {
+            CoreLifetime.Attach(child);
+            byte[] bytes=Encoding.UTF8.GetBytes(config);
+            child.StandardInput.BaseStream.Write(bytes,0,bytes.Length);
+            child.StandardInput.BaseStream.Close();
+            return child;
+        } catch {
+            EndCore(child);
+            throw;
+        }
+    }
+    async Task ValidateConfig(Profile profile,string config,string rules) {
+        var child=StartCore(config,rules,true,Engine);
+        try {
+            if(!await Task.Run(()=>child.WaitForExit(8000)))
+                throw new TimeoutException(Engine+" configuration check timed out.");
+            if(child.ExitCode!=0)
+                throw new InvalidOperationException(Engine+" "+Cores.Version(Engine)+" rejected "+profile.Protocol+" / "+profile.Transport+". Check the outbound settings.");
+        } finally {EndCore(child);}
+    }
+    static void EndCore(Process child) {
+        using(child) {
+            try {
+                if(!child.HasExited) child.Kill();
+                child.WaitForExit();
+            } catch(InvalidOperationException) {}
+        }
+    }
+
+    System.Threading.CancellationTokenSource delayTest;
+    const string DelayUrl="https://www.google.com/generate_204";
+    HttpClient liveClient;
+    bool measuring;
+    readonly Stopwatch pingClock=Stopwatch.StartNew();
+    long nextPing;
+    async void UpdateLiveDelay() {
+        if(mode<0 || meter==null || measuring || pingClock.ElapsedMilliseconds<nextPing) return;
+        if(liveClient==null) {
+            var handler=new HttpClientHandler {
+                UseProxy=true,Proxy=meter.Subscriptions.Proxy,AllowAutoRedirect=false,UseCookies=false
+            };
+            liveClient=new HttpClient(handler) {Timeout=TimeSpan.FromSeconds(4)};
+        }
+        var client=liveClient;
+        int current=session,delay=-2;
+        measuring=true;
+        nextPing=pingClock.ElapsedMilliseconds+5000;
+        try {
+            var watch=Stopwatch.StartNew();
+            using(var response=await client.GetAsync(DelayUrl)) {
+                if(response.StatusCode==HttpStatusCode.NoContent)
+                    delay=Math.Max(1,(int)watch.ElapsedMilliseconds);
+            }
+        } catch(OperationCanceledException) {delay=-1;}
+        catch(HttpRequestException) {}
+        catch(ObjectDisposedException) {}
+        finally {if(client==liveClient) measuring=false;}
+        if(client==liveClient && current==session && mode>=0)
+            Send(new {kind="liveDelay",session=current,delay});
+    }
+    static async Task<int> MeasureHttps(int port,System.Threading.CancellationToken token) {
+        var handler=new HttpClientHandler {
+            UseProxy=true,Proxy=new WebProxy("127.0.0.1",port),
+            AllowAutoRedirect=false,UseCookies=false
+        };
+        using(var client=new HttpClient(handler))
+        using(var budget=System.Threading.CancellationTokenSource.CreateLinkedTokenSource(token)) {
+            budget.CancelAfter(8000);
+            int best=-2;
+            // Use one connection pool per profile, so the second GET can reuse the first tunnel.
+            for(int attempt=0;attempt<2;attempt++) {
+                try {
+                    if(attempt>0) await Task.Delay(100,budget.Token);
+                    var watch=Stopwatch.StartNew();
+                    using(var response=await client.GetAsync(DelayUrl,budget.Token)) {
+                        if(response.StatusCode!=HttpStatusCode.NoContent) continue;
+                        int elapsed=Math.Max(1,(int)watch.ElapsedMilliseconds);
+                        if(best<0 || elapsed<best) best=elapsed;
+                    }
+                } catch(OperationCanceledException) {
+                    token.ThrowIfCancellationRequested();
+                    return best>0?best:-1;
+                } catch(HttpRequestException) {
+                    if(budget.IsCancellationRequested) return best>0?best:-1;
+                }
+            }
+            return best;
+        }
+    }
+    public class Request {
+        public string action {get;set;}
+        public string value {get;set;}
+        public string name {get;set;}
+        public int index {get;set;}
+    }
+    async Task HandleRequest(string raw) {
+        var r=json.Deserialize<Request>(raw);
+        if(r.action=="ready") {
+            ready=true;
+            Publish();
+            if(resumeTun && (prefs.Target==2 || prefs.Target==3 || prefs.KillSwitch || prefs.WebRtc) && mode<0) {
+                resumeTun=false;
+                await HandleRequest(json.Serialize(new {action="power"}));
+            }
+            return;
+        }
+        if(r.action=="cancelDelay") {
+            if(delayTest!=null) delayTest.Cancel();
+            return;
+        }
+        if(r.action=="test") {
+            if(delayTest==null && !busy)
+                BeginInvoke(new Action(async()=>await TestServers(r.value=="best")));
+            return;
+        }
+        if(busy) {
+            Send(new {kind="pending",message="Finishing the current action. Try again in a moment."});
+            return;
+        }
+        if(delayTest!=null) {
+            switch(r.action) {
+                case "select": case "delete": case "import": case "clipboard":
+                case "refresh": case "refreshAll": case "settings": case "engine": case "update":
+                    delayTest.Cancel();
+                    break;
+                case "server": case "power": case "mode":
+                    autoSelect=false;
+                    break;
+            }
+        }
+        busy=true;
+        bool restart=false;
+        status="Working…";
+        Publish();
+        try {
+            switch(r.action) {
+                case "import": await Import(r.value,r.name,-1); break;
+                case "clipboard": await Import(Clipboard.GetText(),"",-1); break;
+                case "refreshAll":
+                    for(int i=0;i<prefs.Items.Count;i++) {
+                        var sub=prefs.Items[i];
+                        if(IsRemote(sub.Source)) {
+                            await Import(sub.Source,sub.Name,i);
+                            Save();
+                        }
+                    }
+                    status="Subscriptions refreshed";
+                    break;
+                case "refresh":
+                    var item=prefs.Items[r.index];
+                    await Import(item.Source,item.Name,r.index);
+                    break;
+                case "select": SelectSubscription(r.index); break;
+                case "delete":
+                    prefs.Items.RemoveAt(r.index);
+                    SelectSubscription(0);
+                    break;
+                case "server":
+                    if(r.index<0 || r.index>=profiles.Length) throw new Exception("Invalid server");
+                    prefs.Server=r.index;
+                    if(r.value=="connect") await Switch(prefs.Target);
+                    else restart=true;
+                    break;
+                case "releaseLock":
+                    if(mode<0 && Locked) Stop();
+                    break;
+                case "killSwitch": case "webRtc":
+                    if(mode>=0 || Locked) throw new Exception("Disconnect or release the network lock before changing protection.");
+                    if(r.action=="killSwitch") prefs.KillSwitch=r.index==1;
+                    else prefs.WebRtc=r.index==1;
+                    status="Protection settings saved";
+                    break;
+                case "power":
+                    if(mode>=0) Stop(); else await Switch(prefs.Target);
+                    break;
+                case "mode":
+                    if(r.index>=0 && r.index<=4) {
+                        if(r.index==4 && mode>=0 && mode!=4) ProxifierSession.CheckAvailable();
+                        prefs.Target=r.index;
+                        if(mode>=0 && mode<2 && r.index<2) {
+                            if(mode!=r.index) {
+                                if(r.index==1) ProxyGuard.Enable();
+                                else ProxyGuard.Clear();
+                                mode=r.index;
+                            }
+                            status="Local proxy · 127.0.0.1:10808";
+                        } else if(mode>=0) await Switch(r.index);
+                        else if(r.index==0) {
+                            ProxyGuard.Clear();
+                            status="Windows proxy disabled · Connect to start local proxy";
+                        }
+                        else {mode=-1;status="Mode selected";}
+                    }
+                    break;
+                case "theme":
+                    if(r.value!="default") throw new Exception("Unknown theme.");
+                    prefs.Theme=r.value;
+                    break;
+                case "gamingMtu":
+                    if(r.index<1280 || r.index>1500) throw new Exception("MTU must be 1280–1500.");
+                    prefs.GamingMtu=r.index;
+                    restart=mode==3;
+                    break;
+                case "settings":
+                    if(r.index<1280 || r.index>1500) throw new Exception("MTU must be 1280–1500.");
+                    prefs.Mtu=r.index;
+                    goto case "engine";
+                case "engine":
+                    prefs.Engine=r.value=="xray"?"xray":"sing-box";
+                    restart=true;
+                    break;
+                case "iran":
+                    if(prefs.KillSwitch) throw new Exception("Kill Switch requires Global Proxy. Disable it to use Iran Direct.");
+                    prefs.Iran=r.index==1; restart=true; break;
+                case "check":
+                    foreach(string key in new[]{"xray","sing-box"}) {
+                        if(r.value=="all" || key==r.value)
+                            latest[key]=await Task.Run(()=>Cores.Update(key,true));
+                    }
+                    status="Release check complete";
+                    break;
+                case "rules":
+                case "update":
+                    if(r.action=="rules") {
+                        await Task.Run(()=>Iran.Update());
+                        status=activeRules==null?"Iran rules updated":"Iran rules updated. Reconnect to apply.";
+                    } else {
+                        if(process!=null) throw new Exception("Disconnect before updating.");
+                        string engine=r.value=="xray"?"xray":"sing-box";
+                        latest[engine]=await Task.Run(()=>Cores.Update(engine));
+                        status=engine+" ready · "+latest[engine];
+                    }
+                    break;
+                case "copy": Clipboard.SetText(r.value); status="Copied"; break;
+                case "export":
+                    using(var picker=new SaveFileDialog {Filter="Log files|*.log",FileName="UnityEdge.log"}) {
+                        if(picker.ShowDialog(this)==DialogResult.OK) File.WriteAllText(picker.FileName,r.value);
+                    }
+                    status="Ready";
+                    break;
+                default: throw new Exception("Unknown action");
+            }
+            if(restart && mode>=0) await Switch(mode);
+            if(status=="Working…") status="Settings saved";
+            Save();
+            if(r.action=="refresh" && IsRemote(prefs.Items[r.index].Source)) Send(new {kind="refreshed"});
+        } catch(Exception ex) {
+            status=ex.Message;
+            Send(new {kind="error",message=status});
+        } finally {
+            busy=false;
+            Publish();
+        }
+    }
+    void Stop(bool retainLock=false) {
+        var client=liveClient;
+        liveClient=null;
+        if(client!=null) client.Dispose();
+        measuring=false;
+        nextPing=0;
+        activeRules=null;
+        if(meter!=null && meter.Apps!=null) meter.Apps.Dispose();
+        meter=null;
+        ProxyGuard.Release();
+        proxifier.Stop();
+        if(process!=null) {
+            EndCore(process);
+            process=null;
+        }
+        mode=-1;
+        if(!retainLock || !Locked) {
+            if(protection!=null) protection.Dispose();
+            protection=null;
+            resolvedHost=resolvedAddress=null;
+        }
+        status="Disconnected";
+    }
+    async Task Switch(int target) {
+        if(target==4 && mode!=4) ProxifierSession.CheckAvailable();
+        var profile=profiles.Length==0?null:profiles[prefs.Server];
+        if(profile==null) throw new Exception("Import a subscription or share link first.");
+        bool gaming=target==3;
+        bool tun=target==2 || gaming, xray=Engine=="xray";
+        int mtu=gaming?prefs.GamingMtu:prefs.Mtu;
+        if((tun || prefs.KillSwitch || prefs.WebRtc) && !elevated) {
+            prefs.Target=target;
+            Save();
+            try {
+                using(var child=Process.Start(new ProcessStartInfo(Application.ExecutablePath,"--resume-tun") {
+                    UseShellExecute=true,Verb="runas",WorkingDirectory=Application.StartupPath
+                })) {
+                    if(child==null) throw new Exception("Could not restart UnityEdge as administrator.");
+                }
+            } catch(System.ComponentModel.Win32Exception ex) {
+                if(mode>=0) prefs.Target=mode;
+                if(ex.NativeErrorCode!=1223) throw;
+                status="Administrator request cancelled";
+                return;
+            }
+            status="Restarting as administrator…";
+            BeginInvoke(new Action(ExitClient));
+            return;
+        }
+        Stop(true);
+        status="Starting "+Engine+"…";
+        string address=Locked && resolvedHost==profile.Host?resolvedAddress:await profile.Resolve(xray);
+        if(exiting) return;
+        const int port=10808;
+        if(!tun) {
+            var listener=new TcpListener(IPAddress.Loopback,port);
+            try { listener.Start(); }
+            catch(SocketException) { throw new Exception("Local proxy port 10808 is in use or reserved by Windows."); }
+            finally { listener.Stop(); }
+        }
+        bool split=prefs.Iran && !prefs.KillSwitch;
+        string rules=split?Iran.ForCore(xray):null;
+        var counters=new TrafficMeter(xray,split);
+        string config=counters.Configure(profile.Config(xray,tun,address,port,mtu,rules,gaming),tun,prefs.KillSwitch);
+        await ValidateConfig(profile,config,rules);
+        if(exiting) return;
+        string adapter=Profile.Adapter(xray,gaming);
+        try {
+            if(prefs.KillSwitch || prefs.WebRtc) {
+                var old=protection;
+                protection=new NetworkProtection(prefs.KillSwitch,prefs.WebRtc,tun,Cores.Exe(Engine));
+                if(old!=null) old.Dispose();
+                resolvedHost=profile.Host;
+                resolvedAddress=address;
+            }
+            process=StartCore(config,rules,false,Engine);
+            for(int i=0;i<80;i++) {
+                await Task.Delay(150);
+                if(exiting) return;
+                if(protection!=null && protection.Lost) throw new Exception("Windows network protection stopped.");
+                if(process.HasExited) throw new Exception("Core startup failed. Check transport, credentials and adapter permissions.");
+                bool ready=tun ? NetworkInterface.GetAllNetworkInterfaces().Any(n=>n.Name==adapter && n.OperationalStatus==OperationalStatus.Up)
+                    : IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Any(endpoint=>endpoint.Port==port && endpoint.Address.Equals(IPAddress.Loopback));
+                if(!ready) continue;
+                if(tun && prefs.KillSwitch) protection.AllowTunnel(adapter);
+                if(target==4) await proxifier.Start(port);
+                else if(target==1) ProxyGuard.Enable();
+                else if(target==0) ProxyGuard.Clear();
+                mode=target;
+                activeRules=rules;
+                if(target!=4) counters.Apps=new AppUsage(tun,port,process.Id,xray && elevated);
+                meter=counters;
+                session++;
+                status=Engine+" · "+(target==4?proxifier.Label+" · SOCKS5":tun?adapter+" · MTU "+mtu:"HTTP + SOCKS5 · 127.0.0.1:10808");
+                return;
+            }
+            throw new Exception("Timed out waiting for the local interface.");
+        } catch { Stop(true); throw; }
+    }
+}

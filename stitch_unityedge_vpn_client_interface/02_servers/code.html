@@ -1,0 +1,673 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UnityEdge — Servers</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C3F5FF',
+        'on-primary': '#00363D',
+        'primary-container': '#00E5FF',
+        'on-primary-container': '#00363D',
+        'secondary': '#D0BCFF',
+        'on-secondary': '#3C0091',
+        'secondary-container': '#571BC1',
+        'on-secondary-container': '#E9DDFF',
+        'tertiary': '#FFE5FB',
+        'on-tertiary': '#580065',
+        'tertiary-container': '#FDBAFF',
+        'on-tertiary-container': '#580065',
+        'error': '#FFB3AD',
+        'on-error': '#68000A',
+        'error-container': '#930013',
+        'on-error-container': '#FFDAD7',
+        'background': '#0E1323',
+        'on-background': '#DEE1F9',
+        'surface': '#0E1323',
+        'surface-dim': '#080D1D',
+        'surface-bright': '#34394A',
+        'surface-container-lowest': '#080D1D',
+        'surface-container-low': '#161B2B',
+        'surface-container': '#1A1F30',
+        'surface-container-high': '#25293A',
+        'surface-container-highest': '#2F3446',
+        'on-surface': '#DEE1F9',
+        'surface-variant': '#3B494C',
+        'on-surface-variant': '#BAC9CC',
+        'outline': '#849396',
+        'outline-variant': '#3B494C',
+        'inverse-surface': '#DEE1F9',
+        'inverse-on-surface': '#2B3041',
+        'inverse-primary': '#006875',
+        'shadow': '#000000',
+        'scrim': '#000000',
+        'success': '#4EDEA3',
+        'on-success': '#003824',
+        'success-container': '#005236',
+        'on-success-container': '#6FFBBE',
+        'warning': '#FFB95F',
+        'on-warning': '#472A00',
+        'warning-container': '#653E00',
+        'on-warning-container': '#FFDDB8',
+        'brand-cyan': '#00E5FF',
+        'brand-violet': '#8B5CF6',
+        'brand-purple': '#D946EF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Fira Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '17px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-lg': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    dialog::backdrop {
+      background: rgba(8, 13, 29, 0.72);
+      backdrop-filter: blur(4px);
+    }
+  </style>
+</head>
+<body class="bg-surface-dim text-on-surface font-body min-h-[1024px] flex items-center justify-center p-gutter-md antialiased" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Compact Native Windows Desktop Frame (1100x740) -->
+  <div class="w-full max-w-[1100px] min-h-[700px] rounded bg-surface border border-outline-variant/40 shadow-2xl overflow-hidden flex flex-col">
+
+    <!-- Custom Windows Title Bar (32px native height) -->
+    <header class="h-8 bg-surface-container-lowest border-b border-outline-variant/30 px-gutter-md flex items-center justify-between shrink-0 select-none">
+      <div class="flex items-center gap-gutter-sm">
+        <img src="images/image_1.png" alt="UnityEdge Icon" class="w-4 h-4 rounded-sm object-cover">
+        <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">UnityEdge</span>
+        <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">· Desktop Client</span>
+      </div>
+
+      <!-- Windows Caption Controls -->
+      <div class="flex items-center">
+        <button type="button" aria-label="Minimize window" class="w-9 h-8 flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">remove</span>
+        </button>
+        <button type="button" aria-label="Maximize window" class="w-9 h-8 flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-body-sm" aria-hidden="true">crop_square</span>
+        </button>
+        <button type="button" aria-label="Close window" class="w-9 h-8 flex items-center justify-center text-on-surface-variant hover:bg-error-container hover:text-on-error-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- App Body: Tight Left Sidebar + Servers Workspace -->
+    <div class="flex flex-1 min-h-0">
+
+      <!-- Compact Left Sidebar (192px) -->
+      <aside class="w-48 shrink-0 bg-surface-container-low border-r border-outline-variant/30 flex flex-col justify-between py-gutter-md px-gutter-sm">
+        <div class="flex flex-col gap-gutter-md">
+          <!-- Brand Header -->
+          <div class="flex items-center gap-gutter-sm px-gutter-sm pb-gutter-sm border-b border-outline-variant/20">
+            <img src="images/image_1.png" alt="UnityEdge Official Logo" class="w-7 h-7 rounded object-cover">
+            <div class="flex flex-col">
+              <span class="font-headline text-title-md text-on-surface leading-tight" data-design-text-token="title-md">UnityEdge</span>
+              <span class="font-mono text-mono-sm text-primary leading-tight" data-design-text-token="mono-sm">PRO CLIENT</span>
+            </div>
+          </div>
+
+          <!-- Compact Navigation -->
+          <nav aria-label="Main navigation" class="flex flex-col gap-0.5">
+            <a href="../dashboard-compact/DashboardCompact.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">space_dashboard</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Dashboard</span>
+            </a>
+            <a href="../servers/Servers.html" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm bg-surface-container-high text-primary border-l-2 border-primary-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">dns</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Servers</span>
+            </a>
+            <a href="../subscriptions/Subscriptions.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">card_membership</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Subscriptions</span>
+            </a>
+            <a href="../routing/Routing.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">alt_route</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Routing</span>
+            </a>
+            <a href="../gaming/Gaming.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">sports_esports</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Gaming</span>
+            </a>
+            <a href="../core-manager/CoreManager.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">memory</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Core Manager</span>
+            </a>
+            <a href="../logs/Logs.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">terminal</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Logs</span>
+            </a>
+            <a href="../settings/Settings.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Settings</span>
+            </a>
+          </nav>
+        </div>
+
+        <!-- Version Footer -->
+        <div class="px-gutter-sm pt-gutter-sm border-t border-outline-variant/20 flex items-center justify-between">
+          <span class="font-mono text-mono-sm text-outline" data-design-text-token="mono-sm">v2.4.0</span>
+          <span class="inline-flex items-center gap-1 font-label text-label-sm text-success">
+            <span class="w-1.5 h-1.5 rounded-full bg-success"></span>Ready
+          </span>
+        </div>
+      </aside>
+
+      <!-- Main Servers Workspace -->
+      <main class="flex-1 p-gutter-lg overflow-y-auto flex flex-col gap-gutter-md bg-surface">
+
+        <!-- Header Row: Title + Primary Actions -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-sm border-b border-outline-variant/25">
+          <div class="flex items-baseline gap-gutter-sm">
+            <h1 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Servers</h1>
+            <span id="server-count" class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">8 nodes</span>
+          </div>
+
+          <!-- Action Buttons: Auto Best, Test All, Refresh -->
+          <div class="flex items-center gap-gutter-sm">
+            <button id="btn-best-server" type="button" class="inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded-sm bg-primary-container text-on-primary-container hover:bg-primary font-label text-label-sm transition-colors duration-state-change cursor-pointer">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">bolt</span>
+              <span data-design-text-token="label-sm">Auto Best</span>
+            </button>
+            <button id="btn-test-all" type="button" class="inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded-sm bg-surface-container-high text-on-surface border border-outline-variant/40 hover:bg-surface-container-highest font-label text-label-sm transition-colors duration-state-change cursor-pointer">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">speed</span>
+              <span data-design-text-token="label-sm">Test All</span>
+            </button>
+            <button id="btn-refresh" type="button" class="inline-flex items-center gap-1.5 px-gutter-sm py-1.5 rounded-sm bg-surface-container-high text-on-surface border border-outline-variant/40 hover:bg-surface-container-highest font-label text-label-sm transition-colors duration-state-change cursor-pointer">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">refresh</span>
+              <span data-design-text-token="label-sm">Refresh</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter & Search Bar -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-sm items-center">
+          <!-- Search -->
+          <div class="md:col-span-4 relative flex items-center">
+            <span class="material-symbols-outlined absolute left-2.5 text-outline text-body-lg pointer-events-none" aria-hidden="true">search</span>
+            <input id="server-search" type="search" placeholder="Search server, protocol..." aria-label="Search servers" class="w-full rounded-sm bg-surface-container-lowest border border-outline-variant/50 pl-8 pr-gutter-sm py-1.5 font-body text-body-sm text-on-surface placeholder:text-outline focus:border-primary-container focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          </div>
+
+          <!-- Country Filter -->
+          <div class="md:col-span-3">
+            <select id="filter-country" aria-label="Filter by country" class="w-full rounded-sm bg-surface-container-lowest border border-outline-variant/50 px-gutter-sm py-1.5 font-body text-body-sm text-on-surface focus:border-primary-container focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <option value="all">All Countries</option>
+              <option value="DE">Germany</option>
+              <option value="NL">Netherlands</option>
+              <option value="TR">Turkey</option>
+              <option value="GB">United Kingdom</option>
+              <option value="CH">Switzerland</option>
+              <option value="JP">Japan</option>
+            </select>
+          </div>
+
+          <!-- Active Selected Subscription Indicator -->
+          <div class="md:col-span-3 flex items-center gap-1.5 rounded-sm bg-surface-container-low border border-primary-container/50 px-gutter-sm py-1.5 min-w-0">
+            <span class="material-symbols-outlined text-body-md text-primary shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+            <span id="active-sub-label" class="font-label text-label-sm text-on-surface truncate">Sub: PasarGuard Pro</span>
+          </div>
+
+          <!-- Favorites & Sort -->
+          <div class="md:col-span-2 flex items-center justify-end gap-1.5">
+            <button id="btn-favorites" type="button" aria-pressed="false" title="Show favorite servers only" class="inline-flex items-center gap-1 px-gutter-sm py-1.5 rounded-sm bg-surface-container-low border border-outline-variant/40 text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-colors duration-state-change cursor-pointer">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">star</span>
+              <span>Fav</span>
+            </button>
+            <button id="btn-sort-latency" type="button" title="Sort by latency" class="inline-flex items-center gap-1 px-gutter-sm py-1.5 rounded-sm bg-surface-container-low border border-outline-variant/40 text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-colors duration-state-change cursor-pointer">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">swap_vert</span>
+              <span>ms</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Compact Server Table -->
+        <section class="rounded bg-surface-container-low border border-outline-variant/35 overflow-visible flex-1">
+          <!-- Table Header -->
+          <div class="grid grid-cols-12 gap-gutter-sm px-gutter-md py-gutter-xs border-b border-outline-variant/30 bg-surface-container-lowest/60 text-on-surface-variant font-label text-label-sm">
+            <div class="col-span-4">Server</div>
+            <div class="col-span-2">Protocol</div>
+            <div class="col-span-2">Transport</div>
+            <div class="col-span-1 text-right">Ping</div>
+            <div class="col-span-1 text-center">Quality</div>
+            <div class="col-span-2 text-right">Actions</div>
+          </div>
+
+          <!-- Server Rows Container -->
+          <div id="server-list" class="divide-y divide-outline-variant/20">
+
+            <!-- Row 1: DE-FRA-Gaming-01 (Connected) -->
+            <div data-server-row data-country="DE" data-sub="PasarGuard Pro" data-fav="true" data-latency="18" data-name="DE-FRA-Gaming-01" data-protocol="VLESS" data-transport="Reality" data-location="Frankfurt, Germany" data-host="fra01.unityedge.net" data-port="443" class="grid grid-cols-12 gap-gutter-sm px-gutter-md py-gutter-sm items-center bg-primary-container/5 hover:bg-surface-container/70 transition-colors duration-state-change">
+              <div class="col-span-4 flex items-center gap-gutter-sm min-w-0">
+                <svg class="w-5 h-3.5 rounded-sm shrink-0 border border-outline-variant/30" viewBox="0 0 3 2" aria-label="Germany"><rect width="3" height="2" fill="#FFCE00"></rect><rect width="3" height="1.333" fill="#DD0000"></rect><rect width="3" height="0.667" fill="#000000"></rect></svg>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-title text-body-md text-on-surface truncate" data-design-text-token="body-md">DE-FRA-Gaming-01</span>
+                  <span class="font-body text-body-sm text-on-surface-variant truncate" data-design-text-token="body-sm">Frankfurt · PasarGuard Pro</span>
+                </div>
+              </div>
+              <div class="col-span-2"><span class="px-1.5 py-0.5 rounded-sm bg-surface-container-high font-mono text-mono-sm text-primary">VLESS</span></div>
+              <div class="col-span-2 font-mono text-mono-sm text-on-surface-variant">Reality</div>
+              <div class="col-span-1 text-right font-mono text-mono-sm text-success tabular-nums" data-latency-cell>18 ms</div>
+              <div class="col-span-1 flex justify-center" title="Excellent signal">
+                <svg class="w-4 h-3.5" viewBox="0 0 16 14" aria-label="4 of 4 bars"><rect x="1" y="10" width="2.5" height="3" rx="0.5" fill="#4EDEA3"></rect><rect x="5" y="7" width="2.5" height="6" rx="0.5" fill="#4EDEA3"></rect><rect x="9" y="4" width="2.5" height="9" rx="0.5" fill="#4EDEA3"></rect><rect x="13" y="1" width="2.5" height="12" rx="0.5" fill="#4EDEA3"></rect></svg>
+              </div>
+              <div class="col-span-2 flex items-center justify-end gap-1 relative">
+                <button type="button" data-fav-btn aria-label="Toggle favorite" class="p-1 rounded-sm text-warning hover:bg-surface-container-high transition-colors">
+                  <span class="material-symbols-outlined text-body-lg" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+                </button>
+                <button type="button" data-connect-btn class="px-2 py-1 rounded-sm bg-success-container/70 text-on-success-container font-label text-label-sm cursor-pointer">Connected</button>
+                <button type="button" data-menu-btn aria-label="More options" class="p-1 rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high cursor-pointer">
+                  <span class="material-symbols-outlined text-body-lg">more_vert</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Row 2: NL-AMS-Edge-03 -->
+            <div data-server-row data-country="NL" data-sub="Unity Gaming" data-fav="true" data-latency="24" data-name="NL-AMS-Edge-03" data-protocol="Hysteria2" data-transport="QUIC" data-location="Amsterdam, Netherlands" data-host="ams03.unityedge.net" data-port="8443" class="grid grid-cols-12 gap-gutter-sm px-gutter-md py-gutter-sm items-center hover:bg-surface-container/70 transition-colors duration-state-change">
+              <div class="col-span-4 flex items-center gap-gutter-sm min-w-0">
+                <svg class="w-5 h-3.5 rounded-sm shrink-0 border border-outline-variant/30" viewBox="0 0 3 2" aria-label="Netherlands"><rect width="3" height="2" fill="#21468B"></rect><rect width="3" height="1.333" fill="#FFFFFF"></rect><rect width="3" height="0.667" fill="#AE1C28"></rect></svg>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-title text-body-md text-on-surface truncate">NL-AMS-Edge-03</span>
+                  <span class="font-body text-body-sm text-on-surface-variant truncate">Amsterdam · Unity Gaming</span>
+                </div>
+              </div>
+              <div class="col-span-2"><span class="px-1.5 py-0.5 rounded-sm bg-surface-container-high font-mono text-mono-sm text-secondary">Hysteria2</span></div>
+              <div class="col-span-2 font-mono text-mono-sm text-on-surface-variant">QUIC</div>
+              <div class="col-span-1 text-right font-mono text-mono-sm text-success tabular-nums" data-latency-cell>24 ms</div>
+              <div class="col-span-1 flex justify-center" title="Excellent signal">
+                <svg class="w-4 h-3.5" viewBox="0 0 16 14" aria-label="4 of 4 bars"><rect x="1" y="10" width="2.5" height="3" rx="0.5" fill="#4EDEA3"></rect><rect x="5" y="7" width="2.5" height="6" rx="0.5" fill="#4EDEA3"></rect><rect x="9" y="4" width="2.5" height="9" rx="0.5" fill="#4EDEA3"></rect><rect x="13" y="1" width="2.5" height="12" rx="0.5" fill="#4EDEA3"></rect></svg>
+              </div>
+              <div class="col-span-2 flex items-center justify-end gap-1 relative">
+                <button type="button" data-fav-btn aria-label="Toggle favorite" class="p-1 rounded-sm text-warning hover:bg-surface-container-high transition-colors">
+                  <span class="material-symbols-outlined text-body-lg" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+                </button>
+                <button type="button" data-connect-btn class="px-2 py-1 rounded-sm bg-surface-container-high text-on-surface hover:bg-primary-container hover:text-on-primary-container font-label text-label-sm transition-colors cursor-pointer">Connect</button>
+                <button type="button" data-menu-btn aria-label="More options" class="p-1 rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high cursor-pointer">
+                  <span class="material-symbols-outlined text-body-lg">more_vert</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Row 3: TR-IST-Direct-02 -->
+            <div data-server-row data-country="TR" data-sub="PasarGuard Pro" data-fav="false" data-latency="31" data-name="TR-IST-Direct-02" data-protocol="Trojan" data-transport="gRPC" data-location="Istanbul, Turkey" data-host="ist02.unityedge.net" data-port="443" class="grid grid-cols-12 gap-gutter-sm px-gutter-md py-gutter-sm items-center hover:bg-surface-container/70 transition-colors duration-state-change">
+              <div class="col-span-4 flex items-center gap-gutter-sm min-w-0">
+                <svg class="w-5 h-3.5 rounded-sm shrink-0 border border-outline-variant/30" viewBox="0 0 3 2" aria-label="Turkey"><rect width="3" height="2" fill="#E30A17"></rect><circle cx="1.1" cy="1" r="0.45" fill="#FFFFFF"></circle><circle cx="1.22" cy="1" r="0.36" fill="#E30A17"></circle></svg>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-title text-body-md text-on-surface truncate">TR-IST-Direct-02</span>
+                  <span class="font-body text-body-sm text-on-surface-variant truncate">Istanbul · PasarGuard Pro</span>
+                </div>
+              </div>
+              <div class="col-span-2"><span class="px-1.5 py-0.5 rounded-sm bg-surface-container-high font-mono text-mono-sm text-on-surface">Trojan</span></div>
+              <div class="col-span-2 font-mono text-mono-sm text-on-surface-variant">gRPC</div>
+              <div class="col-span-1 text-right font-mono text-mono-sm text-success tabular-nums" data-latency-cell>31 ms</div>
+              <div class="col-span-1 flex justify-center" title="Good signal">
+                <svg class="w-4 h-3.5" viewBox="0 0 16 14" aria-label="3 of 4 bars"><rect x="1" y="10" width="2.5" height="3" rx="0.5" fill="#4EDEA3"></rect><rect x="5" y="7" width="2.5" height="6" rx="0.5" fill="#4EDEA3"></rect><rect x="9" y="4" width="2.5" height="9" rx="0.5" fill="#4EDEA3"></rect><rect x="13" y="1" width="2.5" height="12" rx="0.5" fill="#3B494C"></rect></svg>
+              </div>
+              <div class="col-span-2 flex items-center justify-end gap-1 relative">
+                <button type="button" data-fav-btn aria-label="Toggle favorite" class="p-1 rounded-sm text-outline hover:text-warning hover:bg-surface-container-high transition-colors">
+                  <span class="material-symbols-outlined text-body-lg">star</span>
+                </button>
+                <button type="button" data-connect-btn class="px-2 py-1 rounded-sm bg-surface-container-high text-on-surface hover:bg-primary-container hover:text-on-primary-container font-label text-label-sm transition-colors cursor-pointer">Connect</button>
+                <button type="button" data-menu-btn aria-label="More options" class="p-1 rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high cursor-pointer">
+                  <span class="material-symbols-outlined text-body-lg">more_vert</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Row 4: CH-ZRH-Privacy-01 -->
+            <div data-server-row data-country="CH" data-sub="PasarGuard Pro" data-fav="false" data-latency="29" data-name="CH-ZRH-Privacy-01" data-protocol="VLESS" data-transport="Reality" data-location="Zurich, Switzerland" data-host="zrh01.unityedge.net" data-port="443" class="grid grid-cols-12 gap-gutter-sm px-gutter-md py-gutter-sm items-center hover:bg-surface-container/70 transition-colors duration-state-change">
+              <div class="col-span-4 flex items-center gap-gutter-sm min-w-0">
+                <svg class="w-5 h-3.5 rounded-sm shrink-0 border border-outline-variant/30" viewBox="0 0 3 2" aria-label="Switzerland"><rect width="3" height="2" fill="#D52B1E"></rect><rect x="1.3" y="0.4" width="0.4" height="1.2" fill="#FFFFFF"></rect><rect x="0.9" y="0.8" width="1.2" height="0.4" fill="#FFFFFF"></rect></svg>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-title text-body-md text-on-surface truncate">CH-ZRH-Privacy-01</span>
+                  <span class="font-body text-body-sm text-on-surface-variant truncate">Zurich · PasarGuard Pro</span>
+                </div>
+              </div>
+              <div class="col-span-2"><span class="px-1.5 py-0.5 rounded-sm bg-surface-container-high font-mono text-mono-sm text-primary">VLESS</span></div>
+              <div class="col-span-2 font-mono text-mono-sm text-on-surface-variant">Reality</div>
+              <div class="col-span-1 text-right font-mono text-mono-sm text-success tabular-nums" data-latency-cell>29 ms</div>
+              <div class="col-span-1 flex justify-center" title="Excellent signal">
+                <svg class="w-4 h-3.5" viewBox="0 0 16 14" aria-label="4 of 4 bars"><rect x="1" y="10" width="2.5" height="3" rx="0.5" fill="#4EDEA3"></rect><rect x="5" y="7" width="2.5" height="6" rx="0.5" fill="#4EDEA3"></rect><rect x="9" y="4" width="2.5" height="9" rx="0.5" fill="#4EDEA3"></rect><rect x="13" y="1" width="2.5" height="12" rx="0.5" fill="#4EDEA3"></rect></svg>
+              </div>
+              <div class="col-span-2 flex items-center justify-end gap-1 relative">
+                <button type="button" data-fav-btn aria-label="Toggle favorite" class="p-1 rounded-sm text-outline hover:text-warning hover:bg-surface-container-high transition-colors">
+                  <span class="material-symbols-outlined text-body-lg">star</span>
+                </button>
+                <button type="button" data-connect-btn class="px-2 py-1 rounded-sm bg-surface-container-high text-on-surface hover:bg-primary-container hover:text-on-primary-container font-label text-label-sm transition-colors cursor-pointer">Connect</button>
+                <button type="button" data-menu-btn aria-label="More options" class="p-1 rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high cursor-pointer">
+                  <span class="material-symbols-outlined text-body-lg">more_vert</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Row 5: GB-LON-Stream-04 -->
+            <div data-server-row data-country="GB" data-sub="Unity Gaming" data-fav="false" data-latency="42" data-name="GB-LON-Stream-04" data-protocol="VMess" data-transport="WS" data-location="London, United Kingdom" data-host="lon04.unityedge.net" data-port="2053" class="grid grid-cols-12 gap-gutter-sm px-gutter-md py-gutter-sm items-center hover:bg-surface-container/70 transition-colors duration-state-change">
+              <div class="col-span-4 flex items-center gap-gutter-sm min-w-0">
+                <svg class="w-5 h-3.5 rounded-sm shrink-0 border border-outline-variant/30" viewBox="0 0 3 2" aria-label="United Kingdom"><rect width="3" height="2" fill="#012169"></rect><path d="M0,0 L3,2 M3,0 L0,2" stroke="#FFFFFF" stroke-width="0.35"></path><path d="M1.5,0 V2 M0,1 H3" stroke="#FFFFFF" stroke-width="0.55"></path><path d="M1.5,0 V2 M0,1 H3" stroke="#C8102E" stroke-width="0.32"></path></svg>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-title text-body-md text-on-surface truncate">GB-LON-Stream-04</span>
+                  <span class="font-body text-body-sm text-on-surface-variant truncate">London · Unity Gaming</span>
+                </div>
+              </div>
+              <div class="col-span-2"><span class="px-1.5 py-0.5 rounded-sm bg-surface-container-high font-mono text-mono-sm text-on-surface">VMess</span></div>
+              <div class="col-span-2 font-mono text-mono-sm text-on-surface-variant">WS</div>
+              <div class="col-span-1 text-right font-mono text-mono-sm text-warning tabular-nums" data-latency-cell>42 ms</div>
+              <div class="col-span-1 flex justify-center" title="Good signal">
+                <svg class="w-4 h-3.5" viewBox="0 0 16 14" aria-label="3 of 4 bars"><rect x="1" y="10" width="2.5" height="3" rx="0.5" fill="#FFB95F"></rect><rect x="5" y="7" width="2.5" height="6" rx="0.5" fill="#FFB95F"></rect><rect x="9" y="4" width="2.5" height="9" rx="0.5" fill="#FFB95F"></rect><rect x="13" y="1" width="2.5" height="12" rx="0.5" fill="#3B494C"></rect></svg>
+              </div>
+              <div class="col-span-2 flex items-center justify-end gap-1 relative">
+                <button type="button" data-fav-btn aria-label="Toggle favorite" class="p-1 rounded-sm text-outline hover:text-warning hover:bg-surface-container-high transition-colors">
+                  <span class="material-symbols-outlined text-body-lg">star</span>
+                </button>
+                <button type="button" data-connect-btn class="px-2 py-1 rounded-sm bg-surface-container-high text-on-surface hover:bg-primary-container hover:text-on-primary-container font-label text-label-sm transition-colors cursor-pointer">Connect</button>
+                <button type="button" data-menu-btn aria-label="More options" class="p-1 rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high cursor-pointer">
+                  <span class="material-symbols-outlined text-body-lg">more_vert</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Row 6: JP-TYO-Zero-05 -->
+            <div data-server-row data-country="JP" data-sub="Unity Gaming" data-fav="false" data-latency="96" data-name="JP-TYO-Zero-05" data-protocol="VLESS" data-transport="Reality" data-location="Tokyo, Japan" data-host="tyo05.unityedge.net" data-port="443" class="grid grid-cols-12 gap-gutter-sm px-gutter-md py-gutter-sm items-center hover:bg-surface-container/70 transition-colors duration-state-change">
+              <div class="col-span-4 flex items-center gap-gutter-sm min-w-0">
+                <svg class="w-5 h-3.5 rounded-sm shrink-0 border border-outline-variant/30" viewBox="0 0 3 2" aria-label="Japan"><rect width="3" height="2" fill="#FFFFFF"></rect><circle cx="1.5" cy="1" r="0.55" fill="#BC002D"></circle></svg>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-title text-body-md text-on-surface truncate">JP-TYO-Zero-05</span>
+                  <span class="font-body text-body-sm text-on-surface-variant truncate">Tokyo · Unity Gaming</span>
+                </div>
+              </div>
+              <div class="col-span-2"><span class="px-1.5 py-0.5 rounded-sm bg-surface-container-high font-mono text-mono-sm text-primary">VLESS</span></div>
+              <div class="col-span-2 font-mono text-mono-sm text-on-surface-variant">Reality</div>
+              <div class="col-span-1 text-right font-mono text-mono-sm text-warning tabular-nums" data-latency-cell>96 ms</div>
+              <div class="col-span-1 flex justify-center" title="Fair signal">
+                <svg class="w-4 h-3.5" viewBox="0 0 16 14" aria-label="2 of 4 bars"><rect x="1" y="10" width="2.5" height="3" rx="0.5" fill="#FFB95F"></rect><rect x="5" y="7" width="2.5" height="6" rx="0.5" fill="#FFB95F"></rect><rect x="9" y="4" width="2.5" height="9" rx="0.5" fill="#3B494C"></rect><rect x="13" y="1" width="2.5" height="12" rx="0.5" fill="#3B494C"></rect></svg>
+              </div>
+              <div class="col-span-2 flex items-center justify-end gap-1 relative">
+                <button type="button" data-fav-btn aria-label="Toggle favorite" class="p-1 rounded-sm text-outline hover:text-warning hover:bg-surface-container-high transition-colors">
+                  <span class="material-symbols-outlined text-body-lg">star</span>
+                </button>
+                <button type="button" data-connect-btn class="px-2 py-1 rounded-sm bg-surface-container-high text-on-surface hover:bg-primary-container hover:text-on-primary-container font-label text-label-sm transition-colors cursor-pointer">Connect</button>
+                <button type="button" data-menu-btn aria-label="More options" class="p-1 rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high cursor-pointer">
+                  <span class="material-symbols-outlined text-body-lg">more_vert</span>
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- Shared Floating Context Menu (positioned near clicked 3-dot button) -->
+        <div id="context-menu" hidden class="fixed z-30 w-44 rounded bg-surface-container-high border border-outline-variant/60 shadow-xl py-1 flex flex-col">
+          <button type="button" id="ctx-details" class="px-gutter-md py-1.5 text-left font-body text-body-sm text-on-surface hover:bg-surface-container-highest flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-body-lg text-primary" aria-hidden="true">info</span> Server Details
+          </button>
+          <button type="button" id="ctx-ping" class="px-gutter-md py-1.5 text-left font-body text-body-sm text-on-surface hover:bg-surface-container-highest flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-body-lg text-on-surface-variant" aria-hidden="true">speed</span> Test Latency
+          </button>
+          <button type="button" id="ctx-copy" class="px-gutter-md py-1.5 text-left font-body text-body-sm text-on-surface hover:bg-surface-container-highest flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-body-lg text-on-surface-variant" aria-hidden="true">content_copy</span> Copy Config Link
+          </button>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Server Details Modal -->
+  <dialog id="server-details-modal" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" aria-labelledby="modal-server-title" class="rounded bg-surface-container border border-outline-variant/60 text-on-surface p-gutter-lg max-w-lg w-full shadow-2xl">
+    <header class="flex items-start justify-between gap-gutter-md pb-gutter-md border-b border-outline-variant/30 mb-gutter-md">
+      <div>
+        <h2 id="modal-server-title" class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">DE-FRA-Gaming-01</h2>
+        <p id="modal-server-subtitle" class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Frankfurt, Germany · VLESS Reality</p>
+      </div>
+      <button id="modal-close-x" type="button" aria-label="Close dialog" class="w-8 h-8 rounded-sm bg-surface-container-high text-on-surface-variant hover:text-on-surface flex items-center justify-center cursor-pointer">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+      </button>
+    </header>
+
+    <div class="flex flex-col gap-gutter-md mb-gutter-lg">
+      <!-- Configuration Info Grid -->
+      <div class="grid grid-cols-2 gap-gutter-sm rounded-sm bg-surface-container-lowest border border-outline-variant/30 p-gutter-md">
+        <div class="flex flex-col">
+          <span class="font-label text-label-sm text-on-surface-variant">Host</span>
+          <span id="modal-host" class="font-mono text-mono-sm text-on-surface">fra01.unityedge.net</span>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-label text-label-sm text-on-surface-variant">Port</span>
+          <span id="modal-port" class="font-mono text-mono-sm text-on-surface tabular-nums">443</span>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-label text-label-sm text-on-surface-variant">Protocol / Transport</span>
+          <span id="modal-proto" class="font-mono text-mono-sm text-primary">VLESS · Reality</span>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-label text-label-sm text-on-surface-variant">Compatible Core</span>
+          <span class="font-mono text-mono-sm text-secondary">sing-box / Xray</span>
+        </div>
+      </div>
+
+      <!-- Latency History Chart -->
+      <div class="rounded-sm bg-surface-container-lowest border border-outline-variant/30 p-gutter-md flex flex-col gap-gutter-xs">
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-sm text-on-surface">Latency History (Last 10m)</span>
+          <span id="modal-ping-stats" class="font-mono text-mono-sm text-success tabular-nums">Min 16 ms · Avg 18 ms · Jitter 1.4 ms</span>
+        </div>
+        <svg viewBox="0 0 420 64" class="w-full h-16 overflow-visible" preserveAspectRatio="none" aria-label="Server latency history">
+          <line x1="0" y1="32" x2="420" y2="32" stroke="#3B494C" stroke-opacity="0.35" stroke-dasharray="3 3"></line>
+          <path d="M0,38 L42,34 L84,36 L126,28 L168,32 L210,26 L252,30 L294,24 L336,28 L378,25 L420,27" fill="none" stroke="#00E5FF" stroke-width="2" stroke-linecap="round"></path>
+        </svg>
+      </div>
+    </div>
+
+    <footer class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-outline-variant/30">
+      <button id="modal-gaming-btn" type="button" class="px-gutter-md py-1.5 rounded-sm bg-secondary-container text-on-secondary-container font-label text-label-sm hover:opacity-90 cursor-pointer">Set as Gaming Server</button>
+      <div class="flex items-center gap-gutter-sm">
+        <button id="modal-close-btn" type="button" class="px-gutter-md py-1.5 rounded-sm bg-surface-container-high text-on-surface hover:bg-surface-container-highest font-label text-label-sm cursor-pointer">Close</button>
+        <button id="modal-connect-btn" type="button" class="px-gutter-md py-1.5 rounded-sm bg-primary-container text-on-primary-container hover:bg-primary font-label text-label-sm cursor-pointer">Connect Now</button>
+      </div>
+    </footer>
+  </dialog>
+
+  <script>
+    (function () {
+      var rows = Array.prototype.slice.call(document.querySelectorAll('[data-server-row]'));
+      var searchInput = document.getElementById('server-search');
+      var countrySelect = document.getElementById('filter-country');
+      var activeSubLabel = document.getElementById('active-sub-label');
+      var favBtn = document.getElementById('btn-favorites');
+      var sortBtn = document.getElementById('btn-sort-latency');
+      var countEl = document.getElementById('server-count');
+      var listEl = document.getElementById('server-list');
+      var favOnly = false;
+      var sortAsc = true;
+      var activeSub = 'PasarGuard Pro';
+      try {
+        var savedSub = window.localStorage.getItem('unityedge_selected_sub');
+        if (savedSub) activeSub = savedSub;
+      } catch (err) {}
+      if (activeSubLabel) {
+        activeSubLabel.textContent = 'Sub: ' + activeSub;
+      }
+
+      function applyFilters() {
+        var q = searchInput.value.trim().toLowerCase();
+        var c = countrySelect.value;
+        var visible = 0;
+        rows.forEach(function (row) {
+          var name = row.getAttribute('data-name').toLowerCase();
+          var proto = row.getAttribute('data-protocol').toLowerCase();
+          var country = row.getAttribute('data-country');
+          var sub = row.getAttribute('data-sub');
+          var isFav = row.getAttribute('data-fav') === 'true';
+          var match = (sub === activeSub) &&
+                      (!q || name.indexOf(q) !== -1 || proto.indexOf(q) !== -1) &&
+                      (c === 'all' || country === c) &&
+                      (!favOnly || isFav);
+          row.hidden = !match;
+          if (match) visible++;
+        });
+        countEl.textContent = visible + (visible === 1 ? ' node' : ' nodes');
+      }
+
+      searchInput.addEventListener('input', applyFilters);
+      countrySelect.addEventListener('change', applyFilters);
+      applyFilters();
+
+      favBtn.addEventListener('click', function () {
+        favOnly = !favOnly;
+        favBtn.setAttribute('aria-pressed', String(favOnly));
+        favBtn.className = favOnly
+          ? 'inline-flex items-center gap-1 px-gutter-sm py-1.5 rounded-sm bg-primary-container/20 border border-primary-container text-primary font-label text-label-sm transition-colors duration-state-change cursor-pointer'
+          : 'inline-flex items-center gap-1 px-gutter-sm py-1.5 rounded-sm bg-surface-container-low border border-outline-variant/40 text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-colors duration-state-change cursor-pointer';
+        applyFilters();
+      });
+
+      sortBtn.addEventListener('click', function () {
+        rows.sort(function (a, b) {
+          var la = parseInt(a.getAttribute('data-latency'), 10);
+          var lb = parseInt(b.getAttribute('data-latency'), 10);
+          return sortAsc ? la - lb : lb - la;
+        });
+        sortAsc = !sortAsc;
+        rows.forEach(function (r) { listEl.appendChild(r); });
+      });
+
+      // Row interactions: Favorite, Connect, 3-dot Menu
+      var ctxMenu = document.getElementById('context-menu');
+      var activeRow = null;
+      var modal = document.getElementById('server-details-modal');
+
+      rows.forEach(function (row) {
+        var rowFav = row.querySelector('[data-fav-btn]');
+        rowFav.addEventListener('click', function () {
+          var next = row.getAttribute('data-fav') !== 'true';
+          row.setAttribute('data-fav', String(next));
+          rowFav.className = next
+            ? 'p-1 rounded-sm text-warning hover:bg-surface-container-high transition-colors'
+            : 'p-1 rounded-sm text-outline hover:text-warning hover:bg-surface-container-high transition-colors';
+          rowFav.querySelector('span').style.fontVariationSettings = next ? "'FILL' 1" : "'FILL' 0";
+          applyFilters();
+        });
+
+        var rowConnect = row.querySelector('[data-connect-btn]');
+        rowConnect.addEventListener('click', function () {
+          rows.forEach(function (r) {
+            var btn = r.querySelector('[data-connect-btn]');
+            btn.textContent = 'Connect';
+            btn.className = 'px-2 py-1 rounded-sm bg-surface-container-high text-on-surface hover:bg-primary-container hover:text-on-primary-container font-label text-label-sm transition-colors cursor-pointer';
+            r.classList.remove('bg-primary-container/5');
+          });
+          rowConnect.textContent = 'Connected';
+          rowConnect.className = 'px-2 py-1 rounded-sm bg-success-container/70 text-on-success-container font-label text-label-sm cursor-pointer';
+          row.classList.add('bg-primary-container/5');
+        });
+
+        var menuBtn = row.querySelector('[data-menu-btn]');
+        menuBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          activeRow = row;
+          var rect = menuBtn.getBoundingClientRect();
+          ctxMenu.style.top = (rect.bottom + 4) + 'px';
+          ctxMenu.style.left = Math.max(12, rect.right - 176) + 'px';
+          ctxMenu.hidden = false;
+        });
+      });
+
+      document.addEventListener('click', function () { ctxMenu.hidden = true; });
+
+      document.getElementById('ctx-details').addEventListener('click', function () {
+        if (!activeRow) return;
+        document.getElementById('modal-server-title').textContent = activeRow.getAttribute('data-name');
+        document.getElementById('modal-server-subtitle').textContent = activeRow.getAttribute('data-location') + ' · ' + activeRow.getAttribute('data-protocol') + ' ' + activeRow.getAttribute('data-transport');
+        document.getElementById('modal-host').textContent = activeRow.getAttribute('data-host');
+        document.getElementById('modal-port').textContent = activeRow.getAttribute('data-port');
+        document.getElementById('modal-proto').textContent = activeRow.getAttribute('data-protocol') + ' · ' + activeRow.getAttribute('data-transport');
+        modal.showModal();
+      });
+
+      document.getElementById('modal-close-x').addEventListener('click', function () { modal.close(); });
+      document.getElementById('modal-close-btn').addEventListener('click', function () { modal.close(); });
+      document.getElementById('modal-connect-btn').addEventListener('click', function () {
+        if (activeRow) activeRow.querySelector('[data-connect-btn]').click();
+        modal.close();
+      });
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,604 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UnityEdge — Routing</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C3F5FF',
+        'on-primary': '#00363D',
+        'primary-container': '#00E5FF',
+        'on-primary-container': '#00363D',
+        'secondary': '#D0BCFF',
+        'on-secondary': '#3C0091',
+        'secondary-container': '#571BC1',
+        'on-secondary-container': '#E9DDFF',
+        'tertiary': '#FFE5FB',
+        'on-tertiary': '#580065',
+        'tertiary-container': '#FDBAFF',
+        'on-tertiary-container': '#580065',
+        'error': '#FFB3AD',
+        'on-error': '#68000A',
+        'error-container': '#930013',
+        'on-error-container': '#FFDAD7',
+        'background': '#0E1323',
+        'on-background': '#DEE1F9',
+        'surface': '#0E1323',
+        'surface-dim': '#080D1D',
+        'surface-bright': '#34394A',
+        'surface-container-lowest': '#080D1D',
+        'surface-container-low': '#161B2B',
+        'surface-container': '#1A1F30',
+        'surface-container-high': '#25293A',
+        'surface-container-highest': '#2F3446',
+        'on-surface': '#DEE1F9',
+        'surface-variant': '#3B494C',
+        'on-surface-variant': '#BAC9CC',
+        'outline': '#849396',
+        'outline-variant': '#3B494C',
+        'inverse-surface': '#DEE1F9',
+        'inverse-on-surface': '#2B3041',
+        'inverse-primary': '#006875',
+        'shadow': '#000000',
+        'scrim': '#000000',
+        'success': '#4EDEA3',
+        'on-success': '#003824',
+        'success-container': '#005236',
+        'on-success-container': '#6FFBBE',
+        'warning': '#FFB95F',
+        'on-warning': '#472A00',
+        'warning-container': '#653E00',
+        'on-warning-container': '#FFDDB8',
+        'brand-cyan': '#00E5FF',
+        'brand-violet': '#8B5CF6',
+        'brand-purple': '#D946EF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Fira Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '17px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-lg': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    dialog::backdrop {
+      background: rgba(8, 13, 29, 0.72);
+      backdrop-filter: blur(4px);
+    }
+  </style>
+</head>
+<body class="bg-surface-dim text-on-surface font-body min-h-[1024px] flex items-center justify-center p-gutter-md antialiased" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Compact Native Windows Desktop Frame (1100x740) -->
+  <div class="w-full max-w-[1100px] min-h-[700px] rounded bg-surface border border-outline-variant/40 shadow-2xl overflow-hidden flex flex-col">
+
+    <!-- Custom Windows Title Bar (32px native height) -->
+    <header class="h-8 bg-surface-container-lowest border-b border-outline-variant/30 px-gutter-md flex items-center justify-between shrink-0 select-none">
+      <div class="flex items-center gap-gutter-sm">
+        <img src="images/image_1.png" alt="UnityEdge Icon" class="w-4 h-4 rounded-sm object-cover">
+        <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">UnityEdge</span>
+        <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">· Desktop Client</span>
+      </div>
+
+      <!-- Windows Caption Controls -->
+      <div class="flex items-center">
+        <button type="button" aria-label="Minimize window" class="w-9 h-8 flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">remove</span>
+        </button>
+        <button type="button" aria-label="Maximize window" class="w-9 h-8 flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-body-sm" aria-hidden="true">crop_square</span>
+        </button>
+        <button type="button" aria-label="Close window" class="w-9 h-8 flex items-center justify-center text-on-surface-variant hover:bg-error-container hover:text-on-error-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- App Body: Tight Left Sidebar + Routing Workspace -->
+    <div class="flex flex-1 min-h-0">
+
+      <!-- Compact Left Sidebar (192px) -->
+      <aside class="w-48 shrink-0 bg-surface-container-low border-r border-outline-variant/30 flex flex-col justify-between py-gutter-md px-gutter-sm">
+        <div class="flex flex-col gap-gutter-md">
+          <!-- Brand Header -->
+          <div class="flex items-center gap-gutter-sm px-gutter-sm pb-gutter-sm border-b border-outline-variant/20">
+            <img src="images/image_1.png" alt="UnityEdge Official Logo" class="w-7 h-7 rounded object-cover">
+            <div class="flex flex-col">
+              <span class="font-headline text-title-md text-on-surface leading-tight" data-design-text-token="title-md">UnityEdge</span>
+              <span class="font-mono text-mono-sm text-primary leading-tight" data-design-text-token="mono-sm">PRO CLIENT</span>
+            </div>
+          </div>
+
+          <!-- Compact Navigation -->
+          <nav aria-label="Main navigation" class="flex flex-col gap-0.5">
+            <a href="../dashboard-compact/DashboardCompact.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">space_dashboard</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Dashboard</span>
+            </a>
+            <a href="../servers/Servers.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">dns</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Servers</span>
+            </a>
+            <a href="../subscriptions/Subscriptions.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">card_membership</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Subscriptions</span>
+            </a>
+            <a href="../routing/Routing.html" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm bg-surface-container-high text-primary border-l-2 border-primary-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">alt_route</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Routing</span>
+            </a>
+            <a href="../gaming/Gaming.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">sports_esports</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Gaming</span>
+            </a>
+            <a href="../core-manager/CoreManager.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">memory</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Core Manager</span>
+            </a>
+            <a href="../logs/Logs.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">terminal</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Logs</span>
+            </a>
+            <a href="../settings/Settings.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Settings</span>
+            </a>
+          </nav>
+        </div>
+
+        <!-- Version Footer -->
+        <div class="px-gutter-sm pt-gutter-sm border-t border-outline-variant/20 flex items-center justify-between">
+          <span class="font-mono text-mono-sm text-outline" data-design-text-token="mono-sm">v2.4.0</span>
+          <span class="inline-flex items-center gap-1 font-label text-label-sm text-success">
+            <span class="w-1.5 h-1.5 rounded-full bg-success"></span>Ready
+          </span>
+        </div>
+      </aside>
+
+      <!-- Main Routing Workspace -->
+      <main class="flex-1 p-gutter-lg overflow-y-auto flex flex-col gap-gutter-md bg-surface">
+
+        <!-- Header Row -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-sm border-b border-outline-variant/25">
+          <div class="flex items-baseline gap-gutter-sm">
+            <h1 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Routing</h1>
+            <span id="routing-status" class="font-mono text-mono-sm text-primary" data-design-text-token="mono-sm">Iran Direct / Others Proxy</span>
+          </div>
+          <button id="btn-add-rule" type="button" class="inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded-sm bg-primary-container text-on-primary-container hover:bg-primary font-label text-label-sm transition-colors duration-state-change cursor-pointer">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">add</span>
+            <span data-design-text-token="label-sm">Add Custom Rule</span>
+          </button>
+        </div>
+
+        <!-- Routing Profiles Grid -->
+        <section aria-label="Routing profiles" class="flex flex-col gap-gutter-xs">
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-gutter-sm">
+            <button type="button" data-profile="iran-direct" aria-pressed="true" class="profile-card text-left rounded bg-surface-container border border-primary-container/70 px-gutter-md py-gutter-sm flex flex-col gap-0.5 cursor-pointer transition-colors duration-state-change">
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-title text-label-lg text-primary">Iran Direct</span>
+                <span class="px-1.5 py-0.5 rounded-sm bg-primary-container/15 text-primary font-mono text-mono-sm">Default</span>
+              </div>
+              <span class="font-body text-body-sm text-on-surface-variant">Iran Direct / Others Proxy</span>
+            </button>
+
+            <button type="button" data-profile="global-proxy" aria-pressed="false" class="profile-card text-left rounded bg-surface-container-low border border-outline-variant/30 hover:border-outline-variant px-gutter-md py-gutter-sm flex flex-col gap-0.5 cursor-pointer transition-colors duration-state-change">
+              <span class="font-title text-label-lg text-on-surface">Global Proxy</span>
+              <span class="font-body text-body-sm text-on-surface-variant">All traffic via tunnel</span>
+            </button>
+
+            <button type="button" data-profile="direct" aria-pressed="false" class="profile-card text-left rounded bg-surface-container-low border border-outline-variant/30 hover:border-outline-variant px-gutter-md py-gutter-sm flex flex-col gap-0.5 cursor-pointer transition-colors duration-state-change">
+              <span class="font-title text-label-lg text-on-surface">Direct</span>
+              <span class="font-body text-body-sm text-on-surface-variant">Bypass proxy for all</span>
+            </button>
+
+            <button type="button" data-profile="custom" aria-pressed="false" class="profile-card text-left rounded bg-surface-container-low border border-outline-variant/30 hover:border-outline-variant px-gutter-md py-gutter-sm flex flex-col gap-0.5 cursor-pointer transition-colors duration-state-change">
+              <span class="font-title text-label-lg text-on-surface">Custom Routing</span>
+              <span class="font-body text-body-sm text-on-surface-variant">User-defined rule order</span>
+            </button>
+          </div>
+
+          <!-- Profile Summary Strip -->
+          <div id="profile-summary" class="rounded-sm bg-surface-container-low border border-outline-variant/25 px-gutter-md py-1.5 flex flex-wrap items-center gap-gutter-md font-mono text-mono-sm text-on-surface-variant">
+            <span class="inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-success"></span>Iranian IP addresses → <strong class="text-success font-medium">Direct</strong></span>
+            <span class="inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-success"></span>Iranian domains → <strong class="text-success font-medium">Direct</strong></span>
+            <span class="inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>Other destinations → <strong class="text-primary font-medium">Proxy</strong></span>
+          </div>
+        </section>
+
+        <!-- Rule Management Section -->
+        <section aria-label="Rule management" class="rounded bg-surface-container-low border border-outline-variant/35 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm border-b border-outline-variant/25">
+            <div class="flex items-center gap-1" role="tablist" aria-label="Filter rules by type">
+              <button type="button" role="tab" aria-selected="true" data-rule-filter="all" class="rule-filter-btn px-2.5 py-1 rounded-sm bg-surface-container-high text-primary font-label text-label-sm cursor-pointer">All Rules</button>
+              <button type="button" role="tab" aria-selected="false" data-rule-filter="Domain" class="rule-filter-btn px-2.5 py-1 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-sm cursor-pointer">Domain</button>
+              <button type="button" role="tab" aria-selected="false" data-rule-filter="IP / CIDR" class="rule-filter-btn px-2.5 py-1 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-sm cursor-pointer">IP &amp; CIDR</button>
+              <button type="button" role="tab" aria-selected="false" data-rule-filter="App" class="rule-filter-btn px-2.5 py-1 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-sm cursor-pointer">Application</button>
+            </div>
+            <span id="rule-count" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">5 rules</span>
+          </div>
+
+          <!-- Table Header -->
+          <div class="grid grid-cols-12 gap-gutter-sm px-gutter-md py-1.5 bg-surface-container-lowest/60 border-b border-outline-variant/25 font-label text-label-sm text-on-surface-variant">
+            <div class="col-span-1">Order</div>
+            <div class="col-span-2">Type</div>
+            <div class="col-span-5">Pattern / Target</div>
+            <div class="col-span-2">Action</div>
+            <div class="col-span-2 text-right">Controls</div>
+          </div>
+
+          <!-- Rules Rows -->
+          <div id="rules-list" class="divide-y divide-outline-variant/20">
+            <!-- Populated by script -->
+          </div>
+        </section>
+
+        <!-- Routing Database Manager -->
+        <section aria-label="Routing database manager" class="rounded bg-surface-container-low border border-outline-variant/35 p-gutter-md flex flex-col gap-gutter-sm">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-primary text-title-md" aria-hidden="true">database</span>
+              <h2 class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Routing Database Manager</h2>
+            </div>
+            <div class="flex items-center gap-gutter-md">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="font-label text-label-sm text-on-surface-variant">Auto-update</span>
+                <button id="toggle-db-auto" type="button" role="switch" aria-checked="true" aria-label="Automatic database update" class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full bg-primary-container p-0.5 transition-colors duration-state-change">
+                  <span id="toggle-db-thumb" class="pointer-events-none inline-block h-4 w-4 rounded-full bg-on-primary-container transform translate-x-4 transition-transform duration-state-change"></span>
+                </button>
+              </div>
+              <button id="btn-update-db" type="button" class="inline-flex items-center gap-1.5 px-gutter-md py-1 rounded-sm bg-surface-container-high text-primary border border-outline-variant/40 hover:bg-surface-container-highest font-label text-label-sm cursor-pointer">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">cloud_download</span>
+                <span>Update from GitHub</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-sm">
+            <div class="rounded-sm bg-surface-container-lowest border border-outline-variant/25 px-gutter-md py-gutter-sm flex items-center justify-between">
+              <div class="flex flex-col">
+                <span class="font-title text-label-lg text-on-surface">GeoIP</span>
+                <span class="db-updated font-mono text-mono-sm text-on-surface-variant">Updated 2026-12-18</span>
+              </div>
+              <span class="font-mono text-mono-sm text-primary tabular-nums">v2026.12.18</span>
+            </div>
+            <div class="rounded-sm bg-surface-container-lowest border border-outline-variant/25 px-gutter-md py-gutter-sm flex items-center justify-between">
+              <div class="flex flex-col">
+                <span class="font-title text-label-lg text-on-surface">GeoSite</span>
+                <span class="db-updated font-mono text-mono-sm text-on-surface-variant">Updated 2026-12-19</span>
+              </div>
+              <span class="font-mono text-mono-sm text-primary tabular-nums">v2026.12.19</span>
+            </div>
+            <div class="rounded-sm bg-surface-container-lowest border border-outline-variant/25 px-gutter-md py-gutter-sm flex items-center justify-between">
+              <div class="flex flex-col">
+                <span class="font-title text-label-lg text-on-surface">sing-box rule sets</span>
+                <span class="db-updated font-mono text-mono-sm text-on-surface-variant">Updated 2026-12-19</span>
+              </div>
+              <span class="font-mono text-mono-sm text-secondary tabular-nums">v1.10-r4</span>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Add / Edit Rule Modal -->
+  <dialog id="rule-dialog" class="rounded bg-surface-container border border-outline-variant/50 text-on-surface p-0 w-full max-w-md shadow-2xl">
+    <form id="rule-form" method="dialog" class="flex flex-col gap-gutter-md p-gutter-lg">
+      <div class="flex items-center justify-between pb-gutter-sm border-b border-outline-variant/25">
+        <h2 id="rule-dialog-title" class="font-headline text-title-lg text-on-surface">Add Custom Rule</h2>
+        <button id="btn-rule-close" type="button" aria-label="Close modal" class="p-1 rounded-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface cursor-pointer">
+          <span class="material-symbols-outlined text-body-lg" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="input-rule-type" class="font-label text-label-md text-on-surface">Rule Type</label>
+        <select id="input-rule-type" class="w-full rounded-sm bg-surface-container-lowest border border-outline-variant/50 px-gutter-sm py-1.5 font-body text-body-sm text-on-surface focus:border-primary-container focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <option value="Domain">Domain</option>
+          <option value="IP / CIDR">IP / CIDR</option>
+          <option value="App">Application</option>
+        </select>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="input-rule-pattern" class="font-label text-label-md text-on-surface">Pattern or Executable</label>
+        <input id="input-rule-pattern" type="text" required placeholder="e.g. geosite:ir, 192.168.0.0/16, valorant.exe" class="w-full rounded-sm bg-surface-container-lowest border border-outline-variant/50 px-gutter-sm py-1.5 font-mono text-mono-sm text-on-surface placeholder:text-outline focus:border-primary-container focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="input-rule-action" class="font-label text-label-md text-on-surface">Action</label>
+        <select id="input-rule-action" class="w-full rounded-sm bg-surface-container-lowest border border-outline-variant/50 px-gutter-sm py-1.5 font-body text-body-sm text-on-surface focus:border-primary-container focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <option value="Direct">Direct</option>
+          <option value="Proxy">Proxy</option>
+          <option value="Block">Block</option>
+        </select>
+      </div>
+
+      <div class="flex items-center justify-end gap-gutter-sm pt-gutter-sm border-t border-outline-variant/25">
+        <button id="btn-rule-cancel" type="button" class="px-gutter-md py-1.5 rounded-sm bg-surface-container-high text-on-surface hover:bg-surface-container-highest font-label text-label-sm cursor-pointer">Cancel</button>
+        <button type="submit" class="px-gutter-md py-1.5 rounded-sm bg-primary-container text-on-primary-container hover:bg-primary font-label text-label-sm cursor-pointer">Save Rule</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    (function () {
+      const rules = [
+        { id: 'r1', type: 'Domain', pattern: 'geosite:ir, domain:.ir', action: 'Direct' },
+        { id: 'r2', type: 'IP / CIDR', pattern: 'geoip:ir, geoip:private', action: 'Direct' },
+        { id: 'r3', type: 'App', pattern: 'VALORANT-Win64-Shipping.exe', action: 'Proxy' },
+        { id: 'r4', type: 'Domain', pattern: 'geosite:category-ads-all', action: 'Block' },
+        { id: 'r5', type: 'IP / CIDR', pattern: '0.0.0.0/0 (Fallback)', action: 'Proxy' }
+      ];
+
+      let activeFilter = 'all';
+      let editingId = null;
+
+      const rulesListEl = document.getElementById('rules-list');
+      const ruleCountEl = document.getElementById('rule-count');
+      const routingStatusEl = document.getElementById('routing-status');
+      const profileSummaryEl = document.getElementById('profile-summary');
+      const dialog = document.getElementById('rule-dialog');
+      const form = document.getElementById('rule-form');
+      const typeSelect = document.getElementById('input-rule-type');
+      const patternInput = document.getElementById('input-rule-pattern');
+      const actionSelect = document.getElementById('input-rule-action');
+
+      const profileDescriptions = {
+        'iran-direct': {
+          label: 'Iran Direct / Others Proxy',
+          html: '<span class="inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-success"></span>Iranian IP addresses → <strong class="text-success font-medium">Direct</strong></span><span class="inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-success"></span>Iranian domains → <strong class="text-success font-medium">Direct</strong></span><span class="inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>Other destinations → <strong class="text-primary font-medium">Proxy</strong></span>'
+        },
+        'global-proxy': {
+          label: 'Global Proxy',
+          html: '<span class="inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>All non-LAN destinations → <strong class="text-primary font-medium">Proxy</strong></span>'
+        },
+        'direct': {
+          label: 'Direct',
+          html: '<span class="inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-success"></span>All traffic → <strong class="text-success font-medium">Direct (Bypass Tunnel)</strong></span>'
+        },
+        'custom': {
+          label: 'Custom Routing',
+          html: '<span class="inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>Evaluates rules top-to-bottom by priority order</span>'
+        }
+      };
+
+      document.querySelectorAll('.profile-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          const key = card.getAttribute('data-profile');
+          document.querySelectorAll('.profile-card').forEach((c) => {
+            const active = c === card;
+            c.setAttribute('aria-pressed', String(active));
+            c.classList.toggle('bg-surface-container', active);
+            c.classList.toggle('border-primary-container/70', active);
+            c.classList.toggle('bg-surface-container-low', !active);
+            c.classList.toggle('border-outline-variant/30', !active);
+          });
+          routingStatusEl.textContent = profileDescriptions[key].label;
+          profileSummaryEl.innerHTML = profileDescriptions[key].html;
+        });
+      });
+
+      function renderRules() {
+        const filtered = activeFilter === 'all' ? rules : rules.filter((r) => r.type === activeFilter);
+        ruleCountEl.textContent = filtered.length + (filtered.length === 1 ? ' rule' : ' rules');
+        rulesListEl.innerHTML = filtered.map((rule, idx) => {
+          const actionClass = rule.action === 'Direct'
+            ? 'bg-success-container/60 text-on-success-container'
+            : rule.action === 'Proxy'
+              ? 'bg-primary-container/20 text-primary'
+              : 'bg-error-container/70 text-on-error-container';
+          return `
+            <div class="grid grid-cols-12 gap-gutter-sm px-gutter-md py-2 items-center hover:bg-surface-container/60 transition-colors">
+              <div class="col-span-1 flex items-center gap-0.5 font-mono text-mono-sm text-outline tabular-nums">
+                <span>${idx + 1}</span>
+                <button type="button" data-move="up" data-id="${rule.id}" aria-label="Move rule up" class="p-0.5 hover:text-on-surface cursor-pointer">
+                  <span class="material-symbols-outlined text-body-sm" aria-hidden="true">arrow_upward</span>
+                </button>
+                <button type="button" data-move="down" data-id="${rule.id}" aria-label="Move rule down" class="p-0.5 hover:text-on-surface cursor-pointer">
+                  <span class="material-symbols-outlined text-body-sm" aria-hidden="true">arrow_downward</span>
+                </button>
+              </div>
+              <div class="col-span-2">
+                <span class="px-1.5 py-0.5 rounded-sm bg-surface-container-high font-mono text-mono-sm text-on-surface-variant">${rule.type}</span>
+              </div>
+              <div class="col-span-5 font-mono text-mono-sm text-on-surface truncate">${rule.pattern}</div>
+              <div class="col-span-2">
+                <span class="px-2 py-0.5 rounded-sm font-label text-label-sm ${actionClass}">${rule.action}</span>
+              </div>
+              <div class="col-span-2 flex items-center justify-end gap-1">
+                <button type="button" data-edit="${rule.id}" aria-label="Edit rule" class="p-1 rounded-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface cursor-pointer">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">edit</span>
+                </button>
+                <button type="button" data-delete="${rule.id}" aria-label="Delete rule" class="p-1 rounded-sm text-error hover:bg-error-container hover:text-on-error-container cursor-pointer">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">delete</span>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.querySelectorAll('.rule-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeFilter = btn.getAttribute('data-rule-filter');
+          document.querySelectorAll('.rule-filter-btn').forEach((b) => {
+            const active = b === btn;
+            b.setAttribute('aria-selected', String(active));
+            b.classList.toggle('bg-surface-container-high', active);
+            b.classList.toggle('text-primary', active);
+            b.classList.toggle('text-on-surface-variant', !active);
+          });
+          renderRules();
+        });
+      });
+
+      rulesListEl.addEventListener('click', (e) => {
+        const moveBtn = e.target.closest('button[data-move]');
+        if (moveBtn) {
+          const dir = moveBtn.getAttribute('data-move');
+          const id = moveBtn.getAttribute('data-id');
+          const idx = rules.findIndex((r) => r.id === id);
+          if (dir === 'up' && idx > 0) {
+            const tmp = rules[idx - 1]; rules[idx - 1] = rules[idx]; rules[idx] = tmp;
+            renderRules();
+          } else if (dir === 'down' && idx < rules.length - 1) {
+            const tmp = rules[idx + 1]; rules[idx + 1] = rules[idx]; rules[idx] = tmp;
+            renderRules();
+          }
+          return;
+        }
+        const editBtn = e.target.closest('button[data-edit]');
+        if (editBtn) {
+          const id = editBtn.getAttribute('data-edit');
+          const rule = rules.find((r) => r.id === id);
+          if (!rule) return;
+          editingId = id;
+          document.getElementById('rule-dialog-title').textContent = 'Edit Custom Rule';
+          typeSelect.value = rule.type;
+          patternInput.value = rule.pattern;
+          actionSelect.value = rule.action;
+          dialog.showModal();
+          return;
+        }
+        const delBtn = e.target.closest('button[data-delete]');
+        if (delBtn) {
+          const id = delBtn.getAttribute('data-delete');
+          const idx = rules.findIndex((r) => r.id === id);
+          if (idx !== -1) { rules.splice(idx, 1); renderRules(); }
+        }
+      });
+
+      document.getElementById('btn-add-rule').addEventListener('click', () => {
+        editingId = null;
+        document.getElementById('rule-dialog-title').textContent = 'Add Custom Rule';
+        typeSelect.value = 'Domain';
+        patternInput.value = '';
+        actionSelect.value = 'Direct';
+        dialog.showModal();
+      });
+      document.getElementById('btn-rule-close').addEventListener('click', () => dialog.close());
+      document.getElementById('btn-rule-cancel').addEventListener('click', () => dialog.close());
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const type = typeSelect.value;
+        const pattern = patternInput.value.trim();
+        const action = actionSelect.value;
+        if (editingId) {
+          const r = rules.find((item) => item.id === editingId);
+          if (r) { r.type = type; r.pattern = pattern; r.action = action; }
+        } else {
+          rules.unshift({ id: 'r-' + Date.now(), type: type, pattern: pattern, action: action });
+        }
+        dialog.close();
+        renderRules();
+      });
+
+      // DB Auto-update toggle & Update from GitHub
+      const dbToggle = document.getElementById('toggle-db-auto');
+      const dbThumb = document.getElementById('toggle-db-thumb');
+      dbToggle.addEventListener('click', () => {
+        const next = dbToggle.getAttribute('aria-checked') !== 'true';
+        dbToggle.setAttribute('aria-checked', String(next));
+        if (next) {
+          dbToggle.classList.remove('bg-surface-container-highest');
+          dbToggle.classList.add('bg-primary-container');
+          dbThumb.classList.remove('translate-x-0', 'bg-outline');
+          dbThumb.classList.add('translate-x-4', 'bg-on-primary-container');
+        } else {
+          dbToggle.classList.remove('bg-primary-container');
+          dbToggle.classList.add('bg-surface-container-highest');
+          dbThumb.classList.remove('translate-x-4', 'bg-on-primary-container');
+          dbThumb.classList.add('translate-x-0', 'bg-outline');
+        }
+      });
+
+      document.getElementById('btn-update-db').addEventListener('click', () => {
+        document.querySelectorAll('.db-updated').forEach((el) => {
+          el.textContent = 'Updated just now';
+        });
+      });
+
+      renderRules();
+    })();
+  </script>
+
+
+</body></html>

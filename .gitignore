@@ -1,0 +1,8 @@
+*.exe
+*.dll
+*.zip
+*.previous
+.build/
+node_modules/
+cores/*
+!cores/unityfier.ppx

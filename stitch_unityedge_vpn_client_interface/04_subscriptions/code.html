@@ -1,0 +1,632 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UnityEdge — Subscriptions</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C3F5FF',
+        'on-primary': '#00363D',
+        'primary-container': '#00E5FF',
+        'on-primary-container': '#00363D',
+        'secondary': '#D0BCFF',
+        'on-secondary': '#3C0091',
+        'secondary-container': '#571BC1',
+        'on-secondary-container': '#E9DDFF',
+        'tertiary': '#FFE5FB',
+        'on-tertiary': '#580065',
+        'tertiary-container': '#FDBAFF',
+        'on-tertiary-container': '#580065',
+        'error': '#FFB3AD',
+        'on-error': '#68000A',
+        'error-container': '#930013',
+        'on-error-container': '#FFDAD7',
+        'background': '#0E1323',
+        'on-background': '#DEE1F9',
+        'surface': '#0E1323',
+        'surface-dim': '#080D1D',
+        'surface-bright': '#34394A',
+        'surface-container-lowest': '#080D1D',
+        'surface-container-low': '#161B2B',
+        'surface-container': '#1A1F30',
+        'surface-container-high': '#25293A',
+        'surface-container-highest': '#2F3446',
+        'on-surface': '#DEE1F9',
+        'surface-variant': '#3B494C',
+        'on-surface-variant': '#BAC9CC',
+        'outline': '#849396',
+        'outline-variant': '#3B494C',
+        'inverse-surface': '#DEE1F9',
+        'inverse-on-surface': '#2B3041',
+        'inverse-primary': '#006875',
+        'shadow': '#000000',
+        'scrim': '#000000',
+        'success': '#4EDEA3',
+        'on-success': '#003824',
+        'success-container': '#005236',
+        'on-success-container': '#6FFBBE',
+        'warning': '#FFB95F',
+        'on-warning': '#472A00',
+        'warning-container': '#653E00',
+        'on-warning-container': '#FFDDB8',
+        'brand-cyan': '#00E5FF',
+        'brand-violet': '#8B5CF6',
+        'brand-purple': '#D946EF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Fira Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '17px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-lg': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    dialog::backdrop {
+      background: rgba(8, 13, 29, 0.72);
+      backdrop-filter: blur(4px);
+    }
+  </style>
+</head>
+<body class="bg-surface-dim text-on-surface font-body min-h-[1024px] flex items-center justify-center p-gutter-md antialiased" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Compact Native Windows Desktop Frame (1100x740) -->
+  <div class="w-full max-w-[1100px] min-h-[700px] rounded bg-surface border border-outline-variant/40 shadow-2xl overflow-hidden flex flex-col">
+
+    <!-- Custom Windows Title Bar (32px native height) -->
+    <header class="h-8 bg-surface-container-lowest border-b border-outline-variant/30 px-gutter-md flex items-center justify-between shrink-0 select-none">
+      <div class="flex items-center gap-gutter-sm">
+        <img src="images/image_1.png" alt="UnityEdge Icon" class="w-4 h-4 rounded-sm object-cover">
+        <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">UnityEdge</span>
+        <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">· Desktop Client</span>
+      </div>
+
+      <!-- Windows Caption Controls -->
+      <div class="flex items-center">
+        <button type="button" aria-label="Minimize window" class="w-9 h-8 flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">remove</span>
+        </button>
+        <button type="button" aria-label="Maximize window" class="w-9 h-8 flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-body-sm" aria-hidden="true">crop_square</span>
+        </button>
+        <button type="button" aria-label="Close window" class="w-9 h-8 flex items-center justify-center text-on-surface-variant hover:bg-error-container hover:text-on-error-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- App Body: Tight Left Sidebar + Subscriptions Workspace -->
+    <div class="flex flex-1 min-h-0">
+
+      <!-- Compact Left Sidebar (192px) -->
+      <aside class="w-48 shrink-0 bg-surface-container-low border-r border-outline-variant/30 flex flex-col justify-between py-gutter-md px-gutter-sm">
+        <div class="flex flex-col gap-gutter-md">
+          <!-- Brand Header -->
+          <div class="flex items-center gap-gutter-sm px-gutter-sm pb-gutter-sm border-b border-outline-variant/20">
+            <img src="images/image_1.png" alt="UnityEdge Official Logo" class="w-7 h-7 rounded object-cover">
+            <div class="flex flex-col">
+              <span class="font-headline text-title-md text-on-surface leading-tight" data-design-text-token="title-md">UnityEdge</span>
+              <span class="font-mono text-mono-sm text-primary leading-tight" data-design-text-token="mono-sm">PRO CLIENT</span>
+            </div>
+          </div>
+
+          <!-- Compact Navigation -->
+          <nav aria-label="Main navigation" class="flex flex-col gap-0.5">
+            <a href="../dashboard-compact/DashboardCompact.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">space_dashboard</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Dashboard</span>
+            </a>
+            <a href="../servers/Servers.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">dns</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Servers</span>
+            </a>
+            <a href="../subscriptions/Subscriptions.html" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm bg-surface-container-high text-primary border-l-2 border-primary-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">card_membership</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Subscriptions</span>
+            </a>
+            <a href="../routing/Routing.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">alt_route</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Routing</span>
+            </a>
+            <a href="../gaming/Gaming.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">sports_esports</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Gaming</span>
+            </a>
+            <a href="../core-manager/CoreManager.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">memory</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Core Manager</span>
+            </a>
+            <a href="../logs/Logs.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">terminal</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Logs</span>
+            </a>
+            <a href="../settings/Settings.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Settings</span>
+            </a>
+          </nav>
+        </div>
+
+        <!-- Version Footer -->
+        <div class="px-gutter-sm pt-gutter-sm border-t border-outline-variant/20 flex items-center justify-between">
+          <span class="font-mono text-mono-sm text-outline" data-design-text-token="mono-sm">v2.4.0</span>
+          <span class="inline-flex items-center gap-1 font-label text-label-sm text-success">
+            <span class="w-1.5 h-1.5 rounded-full bg-success"></span>Ready
+          </span>
+        </div>
+      </aside>
+
+      <!-- Main Subscriptions Workspace -->
+      <main class="flex-1 p-gutter-lg overflow-y-auto flex flex-col gap-gutter-md bg-surface">
+
+        <!-- Header Row: Title + Import Actions + Add Subscription -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-sm border-b border-outline-variant/25">
+          <div class="flex items-baseline gap-gutter-sm">
+            <h1 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Subscriptions</h1>
+            <span id="sub-count" class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">3 profiles</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <button id="btn-import-clipboard" type="button" class="inline-flex items-center gap-1.5 px-gutter-sm py-1.5 rounded-sm bg-surface-container-high text-on-surface border border-outline-variant/40 hover:bg-surface-container-highest font-label text-label-sm transition-colors duration-state-change cursor-pointer">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">content_paste</span>
+              <span data-design-text-token="label-sm">Clipboard</span>
+            </button>
+            <button id="btn-import-link" type="button" class="inline-flex items-center gap-1.5 px-gutter-sm py-1.5 rounded-sm bg-surface-container-high text-on-surface border border-outline-variant/40 hover:bg-surface-container-highest font-label text-label-sm transition-colors duration-state-change cursor-pointer">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">link</span>
+              <span data-design-text-token="label-sm">Config Link</span>
+            </button>
+            <button id="btn-import-qr" type="button" class="inline-flex items-center gap-1.5 px-gutter-sm py-1.5 rounded-sm bg-surface-container-high text-on-surface border border-outline-variant/40 hover:bg-surface-container-highest font-label text-label-sm transition-colors duration-state-change cursor-pointer">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">qr_code_scanner</span>
+              <span data-design-text-token="label-sm">QR Code</span>
+            </button>
+            <button id="btn-add-sub" type="button" class="inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded-sm bg-primary-container text-on-primary-container hover:bg-primary font-label text-label-sm transition-colors duration-state-change cursor-pointer">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">add</span>
+              <span data-design-text-token="label-sm">Add Subscription</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- PasarGuard Support & Sync Strip -->
+        <section aria-label="PasarGuard integration" class="rounded bg-surface-container-low border border-outline-variant/30 px-gutter-md py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-secondary-container text-on-secondary-container font-mono text-mono-sm" data-design-text-token="mono-sm">
+              <span class="material-symbols-outlined text-body-sm" aria-hidden="true">verified</span>
+              PasarGuard
+            </span>
+            <span id="sub-feedback" class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+              Native PasarGuard header parsing enabled (HWID, usage &amp; expiry sync).
+            </span>
+          </div>
+          <button id="btn-update-all" type="button" class="inline-flex items-center gap-1.5 px-gutter-sm py-1 rounded-sm bg-surface-container-high text-primary border border-outline-variant/40 hover:bg-surface-container-highest font-label text-label-sm transition-colors duration-state-change cursor-pointer">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">sync</span>
+            <span data-design-text-token="label-sm">Update All</span>
+          </button>
+        </section>
+
+        <!-- Subscription Cards List -->
+        <section id="sub-list" aria-label="Active subscriptions" class="flex flex-col gap-gutter-sm">
+          <!-- Cards rendered via script for clean state updates -->
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Add / Edit Subscription Modal -->
+  <dialog id="sub-dialog" class="rounded bg-surface-container border border-outline-variant/50 text-on-surface p-0 w-full max-w-md shadow-2xl">
+    <form id="sub-form" method="dialog" class="flex flex-col gap-gutter-md p-gutter-lg">
+      <div class="flex items-center justify-between pb-gutter-sm border-b border-outline-variant/25">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-primary text-title-lg" aria-hidden="true">card_membership</span>
+          <h2 id="dialog-title" class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Add Subscription</h2>
+        </div>
+        <button id="btn-dialog-close" type="button" aria-label="Close modal" class="p-1 rounded-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface cursor-pointer">
+          <span class="material-symbols-outlined text-body-lg" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="input-sub-name" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Subscription Name</label>
+        <input id="input-sub-name" type="text" required placeholder="e.g. PasarGuard Pro — Europe" class="w-full rounded-sm bg-surface-container-lowest border border-outline-variant/50 px-gutter-sm py-1.5 font-body text-body-sm text-on-surface placeholder:text-outline focus:border-primary-container focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="input-sub-url" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Subscription URL</label>
+        <input id="input-sub-url" type="url" required placeholder="https://panel.pasarguard.io/sub/..." class="w-full rounded-sm bg-surface-container-lowest border border-outline-variant/50 px-gutter-sm py-1.5 font-mono text-mono-sm text-on-surface placeholder:text-outline focus:border-primary-container focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+      </div>
+
+      <div class="flex items-center justify-between gap-gutter-md py-1">
+        <div class="flex flex-col">
+          <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Auto-update</span>
+          <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Refresh nodes automatically in the background.</span>
+        </div>
+        <button id="toggle-auto-update" type="button" role="switch" aria-checked="true" aria-label="Auto-update" class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full bg-primary-container p-0.5 transition-colors duration-state-change">
+          <span id="toggle-auto-thumb" class="pointer-events-none inline-block h-4 w-4 rounded-full bg-on-primary-container transform translate-x-4 transition-transform duration-state-change"></span>
+        </button>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="input-sub-interval" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Update Interval</label>
+        <select id="input-sub-interval" class="w-full rounded-sm bg-surface-container-lowest border border-outline-variant/50 px-gutter-sm py-1.5 font-body text-body-sm text-on-surface focus:border-primary-container focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <option value="1h">Every 1 hour</option>
+          <option value="6h" selected>Every 6 hours</option>
+          <option value="12h">Every 12 hours</option>
+          <option value="24h">Every 24 hours</option>
+        </select>
+      </div>
+
+      <div class="flex items-center justify-end gap-gutter-sm pt-gutter-sm border-t border-outline-variant/25">
+        <button id="btn-cancel-sub" type="button" class="px-gutter-md py-1.5 rounded-sm bg-surface-container-high text-on-surface hover:bg-surface-container-highest font-label text-label-sm cursor-pointer">
+          <span data-design-text-token="label-sm">Cancel</span>
+        </button>
+        <button id="btn-submit-sub" type="submit" class="px-gutter-md py-1.5 rounded-sm bg-primary-container text-on-primary-container hover:bg-primary font-label text-label-sm cursor-pointer">
+          <span id="submit-sub-label" data-design-text-token="label-sm">Import</span>
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    (function () {
+      const subscriptions = [
+        {
+          id: 'sub-1',
+          name: 'PasarGuard Pro — Europe',
+          serverKey: 'PasarGuard Pro',
+          provider: 'PasarGuard',
+          url: 'https://sub.pasarguard.io/v2/ue-8841a9',
+          remainingGb: 184.2,
+          totalGb: 250,
+          expires: '2027-03-14',
+          daysLeft: 83,
+          servers: 14,
+          lastUpdated: '12m ago',
+          autoUpdate: true,
+          interval: '6h'
+        },
+        {
+          id: 'sub-2',
+          name: 'Unity Gaming — Low Latency',
+          serverKey: 'Unity Gaming',
+          provider: 'UnityEdge Cloud',
+          url: 'https://edge.unityvpn.net/sub/gaming-pro',
+          remainingGb: 89.5,
+          totalGb: 120,
+          expires: '2027-01-28',
+          daysLeft: 38,
+          servers: 8,
+          lastUpdated: '2h ago',
+          autoUpdate: true,
+          interval: '12h'
+        },
+        {
+          id: 'sub-3',
+          name: 'Backup Direct Node',
+          serverKey: 'Backup Direct',
+          provider: 'Custom',
+          url: 'https://backup.node-relay.org/profile.json',
+          remainingGb: 42.0,
+          totalGb: 50,
+          expires: '2027-02-05',
+          daysLeft: 46,
+          servers: 4,
+          lastUpdated: '1d ago',
+          autoUpdate: false,
+          interval: '24h'
+        }
+      ];
+
+      let selectedSubId = 'sub-1';
+      try {
+        const savedKey = window.localStorage.getItem('unityedge_selected_sub');
+        if (savedKey) {
+          const found = subscriptions.find((s) => s.serverKey === savedKey);
+          if (found) selectedSubId = found.id;
+        }
+      } catch (err) {}
+
+      function persistSelectedSub(sub) {
+        try {
+          window.localStorage.setItem('unityedge_selected_sub', sub.serverKey || sub.name);
+        } catch (err) {}
+      }
+
+      const listEl = document.getElementById('sub-list');
+      const countEl = document.getElementById('sub-count');
+      const feedbackEl = document.getElementById('sub-feedback');
+      const dialog = document.getElementById('sub-dialog');
+      const form = document.getElementById('sub-form');
+      const dialogTitle = document.getElementById('dialog-title');
+      const submitLabel = document.getElementById('submit-sub-label');
+      const nameInput = document.getElementById('input-sub-name');
+      const urlInput = document.getElementById('input-sub-url');
+      const intervalSelect = document.getElementById('input-sub-interval');
+      const autoToggle = document.getElementById('toggle-auto-update');
+      const autoThumb = document.getElementById('toggle-auto-thumb');
+
+      let editingId = null;
+
+      function setToggleState(active) {
+        autoToggle.setAttribute('aria-checked', String(active));
+        if (active) {
+          autoToggle.classList.remove('bg-surface-container-highest');
+          autoToggle.classList.add('bg-primary-container');
+          autoThumb.classList.remove('translate-x-0', 'bg-outline');
+          autoThumb.classList.add('translate-x-4', 'bg-on-primary-container');
+        } else {
+          autoToggle.classList.remove('bg-primary-container');
+          autoToggle.classList.add('bg-surface-container-highest');
+          autoThumb.classList.remove('translate-x-4', 'bg-on-primary-container');
+          autoThumb.classList.add('translate-x-0', 'bg-outline');
+        }
+      }
+
+      autoToggle.addEventListener('click', () => {
+        const next = autoToggle.getAttribute('aria-checked') !== 'true';
+        setToggleState(next);
+      });
+
+      function renderSubscriptions() {
+        countEl.textContent = subscriptions.length + (subscriptions.length === 1 ? ' profile' : ' profiles');
+        listEl.innerHTML = subscriptions.map((sub) => {
+          const isSelected = sub.id === selectedSubId;
+          const usedPct = Math.min(100, Math.max(0, Math.round(((sub.totalGb - sub.remainingGb) / sub.totalGb) * 100)));
+          const barColor = usedPct > 85 ? 'bg-warning' : 'bg-primary-container';
+          const cardChrome = isSelected
+            ? 'rounded bg-surface-container border border-primary-container/70 p-gutter-md flex flex-col gap-gutter-sm'
+            : 'rounded bg-surface-container-low border border-outline-variant/30 p-gutter-md flex flex-col gap-gutter-sm';
+          const selectBtn = isSelected
+            ? `<button type="button" data-action="select" data-id="${sub.id}" aria-pressed="true" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-primary-container text-on-primary-container font-label text-label-sm cursor-pointer">
+                 <span class="material-symbols-outlined text-body-md" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">check_circle</span>
+                 <span>Selected</span>
+               </button>`
+            : `<button type="button" data-action="select" data-id="${sub.id}" aria-pressed="false" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-surface-container-high text-on-surface-variant hover:text-on-surface border border-outline-variant/40 font-label text-label-sm cursor-pointer">
+                 <span class="material-symbols-outlined text-body-md" aria-hidden="true">radio_button_unchecked</span>
+                 <span>Select</span>
+               </button>`;
+          const providerBadge = sub.provider === 'PasarGuard'
+            ? '<span class="px-1.5 py-0.5 rounded-sm bg-secondary-container text-on-secondary-container font-mono text-mono-sm">PasarGuard</span>'
+            : '<span class="px-1.5 py-0.5 rounded-sm bg-surface-container-high text-on-surface-variant font-mono text-mono-sm">' + sub.provider + '</span>';
+
+          return `
+            <article class="${cardChrome}">
+              <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm min-w-0">
+                  <h2 class="font-headline text-title-md text-on-surface truncate">${sub.name}</h2>
+                  ${providerBadge}
+                </div>
+                <div class="flex items-center gap-1.5">
+                  ${selectBtn}
+                  <button type="button" data-action="update" data-id="${sub.id}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-surface-container-high text-primary hover:bg-surface-container-highest font-label text-label-sm cursor-pointer">
+                    <span class="material-symbols-outlined text-body-md" aria-hidden="true">sync</span>
+                    <span>Update</span>
+                  </button>
+                  <button type="button" data-action="edit" data-id="${sub.id}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-surface-container-high text-on-surface hover:bg-surface-container-highest font-label text-label-sm cursor-pointer">
+                    <span class="material-symbols-outlined text-body-md" aria-hidden="true">edit</span>
+                    <span>Edit</span>
+                  </button>
+                  <button type="button" data-action="delete" data-id="${sub.id}" class="inline-flex items-center gap-1 px-2 py-1 rounded-sm bg-surface-container-high text-error hover:bg-error-container hover:text-on-error-container font-label text-label-sm cursor-pointer" aria-label="Delete ${sub.name}">
+                    <span class="material-symbols-outlined text-body-md" aria-hidden="true">delete</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Usage Bar -->
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center justify-between font-mono text-mono-sm tabular-nums">
+                  <span class="text-on-surface">${sub.remainingGb.toFixed(1)} GB <span class="text-on-surface-variant">remaining of ${sub.totalGb} GB</span></span>
+                  <span class="text-on-surface-variant">${usedPct}% used</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-surface-container-highest overflow-hidden">
+                  <div class="h-full ${barColor} rounded-full" style="width: ${usedPct}%"></div>
+                </div>
+              </div>
+
+              <!-- Metadata Strip -->
+              <div class="grid grid-cols-2 md:grid-cols-4 gap-gutter-sm pt-1 border-t border-outline-variant/20 font-mono text-mono-sm tabular-nums">
+                <div class="flex items-center gap-1.5 text-on-surface-variant">
+                  <span class="material-symbols-outlined text-body-md text-outline" aria-hidden="true">event</span>
+                  <span>Exp: <strong class="text-on-surface font-medium">${sub.expires}</strong> (${sub.daysLeft}d)</span>
+                </div>
+                <div class="flex items-center gap-1.5 text-on-surface-variant">
+                  <span class="material-symbols-outlined text-body-md text-outline" aria-hidden="true">dns</span>
+                  <span><strong class="text-on-surface font-medium">${sub.servers}</strong> servers</span>
+                </div>
+                <div class="flex items-center gap-1.5 text-on-surface-variant">
+                  <span class="material-symbols-outlined text-body-md text-outline" aria-hidden="true">schedule</span>
+                  <span>Updated <strong class="text-on-surface font-medium">${sub.lastUpdated}</strong></span>
+                </div>
+                <div class="flex items-center gap-1.5 text-on-surface-variant">
+                  <span class="material-symbols-outlined text-body-md text-outline" aria-hidden="true">autorenew</span>
+                  <span>Auto: <strong class="text-on-surface font-medium">${sub.autoUpdate ? 'Every ' + sub.interval : 'Manual'}</strong></span>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      listEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.getAttribute('data-action');
+        const id = btn.getAttribute('data-id');
+        const idx = subscriptions.findIndex((s) => s.id === id);
+        if (idx === -1) return;
+
+        if (action === 'select') {
+          selectedSubId = id;
+          persistSelectedSub(subscriptions[idx]);
+          feedbackEl.textContent = 'Selected "' + subscriptions[idx].name + '" — Servers list now shows only this subscription.';
+          renderSubscriptions();
+        } else if (action === 'update') {
+          subscriptions[idx].lastUpdated = 'Just now';
+          feedbackEl.textContent = 'Synced "' + subscriptions[idx].name + '" (' + subscriptions[idx].servers + ' servers).';
+          renderSubscriptions();
+        } else if (action === 'edit') {
+          editingId = id;
+          dialogTitle.textContent = 'Edit Subscription';
+          submitLabel.textContent = 'Save Changes';
+          nameInput.value = subscriptions[idx].name;
+          urlInput.value = subscriptions[idx].url;
+          intervalSelect.value = subscriptions[idx].interval;
+          setToggleState(subscriptions[idx].autoUpdate);
+          dialog.showModal();
+        } else if (action === 'delete') {
+          const removed = subscriptions.splice(idx, 1)[0];
+          if (selectedSubId === removed.id && subscriptions.length > 0) {
+            selectedSubId = subscriptions[0].id;
+            persistSelectedSub(subscriptions[0]);
+          }
+          feedbackEl.textContent = 'Removed "' + removed.name + '".';
+          renderSubscriptions();
+        }
+      });
+
+      function openAddModal(prefillUrl) {
+        editingId = null;
+        dialogTitle.textContent = 'Add Subscription';
+        submitLabel.textContent = 'Import';
+        nameInput.value = '';
+        urlInput.value = prefillUrl || '';
+        intervalSelect.value = '6h';
+        setToggleState(true);
+        dialog.showModal();
+      }
+
+      document.getElementById('btn-add-sub').addEventListener('click', () => openAddModal(''));
+      document.getElementById('btn-import-link').addEventListener('click', () => openAddModal('https://'));
+      document.getElementById('btn-import-clipboard').addEventListener('click', () => {
+        openAddModal('https://sub.pasarguard.io/v2/clipboard-import');
+        feedbackEl.textContent = 'Detected subscription link from clipboard.';
+      });
+      document.getElementById('btn-import-qr').addEventListener('click', () => {
+        feedbackEl.textContent = 'QR scanner ready — point camera or drop QR image.';
+      });
+      document.getElementById('btn-update-all').addEventListener('click', () => {
+        subscriptions.forEach((s) => { s.lastUpdated = 'Just now'; });
+        feedbackEl.textContent = 'All ' + subscriptions.length + ' subscriptions synced.';
+        renderSubscriptions();
+      });
+
+      document.getElementById('btn-cancel-sub').addEventListener('click', () => dialog.close());
+      document.getElementById('btn-dialog-close').addEventListener('click', () => dialog.close());
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = nameInput.value.trim();
+        const url = urlInput.value.trim();
+        const auto = autoToggle.getAttribute('aria-checked') === 'true';
+        const interval = intervalSelect.value;
+
+        if (editingId) {
+          const item = subscriptions.find((s) => s.id === editingId);
+          if (item) {
+            item.name = name;
+            item.url = url;
+            item.autoUpdate = auto;
+            item.interval = interval;
+            item.lastUpdated = 'Just now';
+            feedbackEl.textContent = 'Updated "' + name + '".';
+          }
+        } else {
+          subscriptions.unshift({
+            id: 'sub-' + Date.now(),
+            name: name,
+            provider: url.toLowerCase().includes('pasarguard') ? 'PasarGuard' : 'Custom',
+            url: url,
+            remainingGb: 100.0,
+            totalGb: 100,
+            expires: '2027-04-01',
+            daysLeft: 101,
+            servers: 6,
+            lastUpdated: 'Just now',
+            autoUpdate: auto,
+            interval: interval
+          });
+          feedbackEl.textContent = 'Imported "' + name + '".';
+        }
+        dialog.close();
+        renderSubscriptions();
+      });
+
+      renderSubscriptions();
+    })();
+  </script>
+
+
+</body></html>

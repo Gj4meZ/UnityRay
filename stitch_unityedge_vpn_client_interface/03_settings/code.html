@@ -1,0 +1,682 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UnityEdge — Settings</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C3F5FF',
+        'on-primary': '#00363D',
+        'primary-container': '#00E5FF',
+        'on-primary-container': '#00363D',
+        'secondary': '#D0BCFF',
+        'on-secondary': '#3C0091',
+        'secondary-container': '#571BC1',
+        'on-secondary-container': '#E9DDFF',
+        'tertiary': '#FFE5FB',
+        'on-tertiary': '#580065',
+        'tertiary-container': '#FDBAFF',
+        'on-tertiary-container': '#580065',
+        'error': '#FFB3AD',
+        'on-error': '#68000A',
+        'error-container': '#930013',
+        'on-error-container': '#FFDAD7',
+        'background': '#0E1323',
+        'on-background': '#DEE1F9',
+        'surface': '#0E1323',
+        'surface-dim': '#080D1D',
+        'surface-bright': '#34394A',
+        'surface-container-lowest': '#080D1D',
+        'surface-container-low': '#161B2B',
+        'surface-container': '#1A1F30',
+        'surface-container-high': '#25293A',
+        'surface-container-highest': '#2F3446',
+        'on-surface': '#DEE1F9',
+        'surface-variant': '#3B494C',
+        'on-surface-variant': '#BAC9CC',
+        'outline': '#849396',
+        'outline-variant': '#3B494C',
+        'inverse-surface': '#DEE1F9',
+        'inverse-on-surface': '#2B3041',
+        'inverse-primary': '#006875',
+        'shadow': '#000000',
+        'scrim': '#000000',
+        'success': '#4EDEA3',
+        'on-success': '#003824',
+        'success-container': '#005236',
+        'on-success-container': '#6FFBBE',
+        'warning': '#FFB95F',
+        'on-warning': '#472A00',
+        'warning-container': '#653E00',
+        'on-warning-container': '#FFDDB8',
+        'brand-cyan': '#00E5FF',
+        'brand-violet': '#8B5CF6',
+        'brand-purple': '#D946EF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Fira Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '17px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-lg': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    dialog::backdrop {
+      background: rgba(8, 13, 29, 0.72);
+      backdrop-filter: blur(4px);
+    }
+  </style>
+</head>
+<body class="bg-surface-dim text-on-surface font-body min-h-[1024px] flex items-center justify-center p-gutter-md antialiased" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Compact Native Windows Desktop Frame (1100x740) -->
+  <div class="w-full max-w-[1100px] min-h-[700px] rounded bg-surface border border-outline-variant/40 shadow-2xl overflow-hidden flex flex-col">
+
+    <!-- Custom Windows Title Bar (32px native height) -->
+    <header class="h-8 bg-surface-container-lowest border-b border-outline-variant/30 px-gutter-md flex items-center justify-between shrink-0 select-none">
+      <div class="flex items-center gap-gutter-sm">
+        <img src="images/image_1.png" alt="UnityEdge Icon" class="w-4 h-4 rounded-sm object-cover">
+        <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">UnityEdge</span>
+        <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">· Desktop Client</span>
+      </div>
+
+      <!-- Windows Caption Controls -->
+      <div class="flex items-center">
+        <button type="button" aria-label="Minimize window" class="w-9 h-8 flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">remove</span>
+        </button>
+        <button type="button" aria-label="Maximize window" class="w-9 h-8 flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-body-sm" aria-hidden="true">crop_square</span>
+        </button>
+        <button type="button" aria-label="Close window" class="w-9 h-8 flex items-center justify-center text-on-surface-variant hover:bg-error-container hover:text-on-error-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- App Body: Tight Left Sidebar + Settings Workspace -->
+    <div class="flex flex-1 min-h-0">
+
+      <!-- Compact Left Sidebar (192px) -->
+      <aside class="w-48 shrink-0 bg-surface-container-low border-r border-outline-variant/30 flex flex-col justify-between py-gutter-md px-gutter-sm">
+        <div class="flex flex-col gap-gutter-md">
+          <!-- Brand Header -->
+          <div class="flex items-center gap-gutter-sm px-gutter-sm pb-gutter-sm border-b border-outline-variant/20">
+            <img src="images/image_1.png" alt="UnityEdge Official Logo" class="w-7 h-7 rounded object-cover">
+            <div class="flex flex-col">
+              <span class="font-headline text-title-md text-on-surface leading-tight" data-design-text-token="title-md">UnityEdge</span>
+              <span class="font-mono text-mono-sm text-primary leading-tight" data-design-text-token="mono-sm">PRO CLIENT</span>
+            </div>
+          </div>
+
+          <!-- Compact Navigation -->
+          <nav aria-label="Main navigation" class="flex flex-col gap-0.5">
+            <a href="../dashboard-compact/DashboardCompact.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">space_dashboard</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Dashboard</span>
+            </a>
+            <a href="../servers/Servers.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">dns</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Servers</span>
+            </a>
+            <a href="../subscriptions/Subscriptions.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">card_membership</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Subscriptions</span>
+            </a>
+            <a href="../routing/Routing.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">alt_route</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Routing</span>
+            </a>
+            <a href="../gaming/Gaming.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">sports_esports</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Gaming</span>
+            </a>
+            <a href="../core-manager/CoreManager.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">memory</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Core Manager</span>
+            </a>
+            <a href="../logs/Logs.html" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">terminal</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Logs</span>
+            </a>
+            <a href="../settings/Settings.html" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-sm py-1.5 rounded-sm bg-surface-container-high text-primary border-l-2 border-primary-container transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">settings</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Settings</span>
+            </a>
+          </nav>
+        </div>
+
+        <!-- Version Footer -->
+        <div class="px-gutter-sm pt-gutter-sm border-t border-outline-variant/20 flex items-center justify-between">
+          <span class="font-mono text-mono-sm text-outline" data-design-text-token="mono-sm">v2.4.0</span>
+          <span class="inline-flex items-center gap-1 font-label text-label-sm text-success">
+            <span class="w-1.5 h-1.5 rounded-full bg-success"></span>Ready
+          </span>
+        </div>
+      </aside>
+
+      <!-- Main Settings Workspace -->
+      <main class="flex-1 p-gutter-lg overflow-y-auto flex flex-col gap-gutter-md bg-surface">
+
+        <!-- Header Row: Title + Search + Save Action -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-sm border-b border-outline-variant/25">
+          <div class="flex items-baseline gap-gutter-sm">
+            <h1 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Settings</h1>
+            <span id="settings-status" class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">All changes saved</span>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm">
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined absolute left-2.5 text-outline text-body-lg pointer-events-none" aria-hidden="true">search</span>
+              <input id="settings-search" type="search" placeholder="Filter settings..." aria-label="Filter settings" class="w-48 rounded-sm bg-surface-container-lowest border border-outline-variant/50 pl-8 pr-gutter-sm py-1.5 font-body text-body-sm text-on-surface placeholder:text-outline focus:border-primary-container focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            </div>
+            <button id="btn-save-settings" type="button" class="inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded-sm bg-primary-container text-on-primary-container hover:bg-primary font-label text-label-sm transition-colors duration-state-change cursor-pointer">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">save</span>
+              <span data-design-text-token="label-sm">Save</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Category Tabs -->
+        <div role="tablist" aria-label="Settings categories" class="flex flex-wrap items-center gap-1 p-1 rounded bg-surface-container-low border border-outline-variant/30 w-fit">
+          <button type="button" role="tab" aria-selected="true" data-tab="general" class="tab-btn inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded-sm bg-surface-container-high text-primary font-label text-label-sm transition-colors duration-state-change cursor-pointer">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">tune</span>
+            <span data-design-text-token="label-sm">General</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-tab="network" class="tab-btn inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-colors duration-state-change cursor-pointer">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">lan</span>
+            <span data-design-text-token="label-sm">Network &amp; Proxy</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-tab="tun" class="tab-btn inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-colors duration-state-change cursor-pointer">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">shield</span>
+            <span data-design-text-token="label-sm">TUN &amp; Core</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-tab="appearance" class="tab-btn inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-colors duration-state-change cursor-pointer">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">palette</span>
+            <span data-design-text-token="label-sm">Appearance &amp; Hotkeys</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-tab="backup" class="tab-btn inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-colors duration-state-change cursor-pointer">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">backup</span>
+            <span data-design-text-token="label-sm">Backup &amp; Reset</span>
+          </button>
+        </div>
+
+        <!-- TAB 1: GENERAL -->
+        <section id="panel-general" role="tabpanel" class="tab-panel flex flex-col gap-gutter-md">
+          <div class="rounded bg-surface-container-low border border-outline-variant/30 divide-y divide-outline-variant/25">
+            <!-- Row: Start with Windows -->
+            <div class="setting-row flex items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md">
+              <div class="flex flex-col">
+                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Start with Windows</span>
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Launch UnityEdge automatically when signing into Windows.</span>
+              </div>
+              <button type="button" role="switch" aria-checked="true" aria-label="Start with Windows" data-setting="autostart" class="toggle-switch relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full bg-primary-container p-0.5 transition-colors duration-state-change">
+                <span class="toggle-thumb pointer-events-none inline-block h-4 w-4 rounded-full bg-on-primary-container transform translate-x-4 transition-transform duration-state-change"></span>
+              </button>
+            </div>
+
+            <!-- Row: Start Minimized -->
+            <div class="setting-row flex items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md">
+              <div class="flex flex-col">
+                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Start Minimized to Tray</span>
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Keep the main window hidden in the system tray on startup.</span>
+              </div>
+              <button type="button" role="switch" aria-checked="true" aria-label="Start Minimized to Tray" data-setting="startMinimized" class="toggle-switch relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full bg-primary-container p-0.5 transition-colors duration-state-change">
+                <span class="toggle-thumb pointer-events-none inline-block h-4 w-4 rounded-full bg-on-primary-container transform translate-x-4 transition-transform duration-state-change"></span>
+              </button>
+            </div>
+
+            <!-- Row: Minimize to Tray on Close -->
+            <div class="setting-row flex items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md">
+              <div class="flex flex-col">
+                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Minimize to Tray on Close</span>
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Keep active VPN tunnel running when closing the window.</span>
+              </div>
+              <button type="button" role="switch" aria-checked="true" aria-label="Minimize to Tray on Close" data-setting="trayOnClose" class="toggle-switch relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full bg-primary-container p-0.5 transition-colors duration-state-change">
+                <span class="toggle-thumb pointer-events-none inline-block h-4 w-4 rounded-full bg-on-primary-container transform translate-x-4 transition-transform duration-state-change"></span>
+              </button>
+            </div>
+
+            <!-- Row: Auto-connect -->
+            <div class="setting-row flex items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md">
+              <div class="flex flex-col">
+                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Auto-Connect on Launch</span>
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Reconnect to the last active server or lowest-ping node.</span>
+              </div>
+              <button type="button" role="switch" aria-checked="false" aria-label="Auto-Connect on Launch" data-setting="autoConnect" class="toggle-switch relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full bg-surface-container-highest p-0.5 transition-colors duration-state-change">
+                <span class="toggle-thumb pointer-events-none inline-block h-4 w-4 rounded-full bg-outline transform translate-x-0 transition-transform duration-state-change"></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Language & Updates Card -->
+          <div class="rounded bg-surface-container-low border border-outline-variant/30 divide-y divide-outline-variant/25">
+            <div class="setting-row flex items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md">
+              <div class="flex flex-col">
+                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Interface Language</span>
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Display language for menus, logs, and notifications.</span>
+              </div>
+              <select aria-label="Interface Language" class="w-44 rounded-sm bg-surface-container-lowest border border-outline-variant/50 px-gutter-sm py-1.5 font-body text-body-sm text-on-surface focus:border-primary-container focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <option value="en" selected>English (US)</option>
+                <option value="fa">Persian (فارسی)</option>
+              </select>
+            </div>
+
+            <div class="setting-row flex items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md">
+              <div class="flex flex-col">
+                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Automatic Client Updates</span>
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Check GitHub Releases for UnityEdge desktop updates.</span>
+              </div>
+              <div class="flex items-center gap-gutter-sm">
+                <select aria-label="Release channel" class="w-32 rounded-sm bg-surface-container-lowest border border-outline-variant/50 px-gutter-sm py-1.5 font-body text-body-sm text-on-surface focus:border-primary-container focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <option value="stable" selected>Stable</option>
+                  <option value="beta">Beta</option>
+                </select>
+                <button type="button" role="switch" aria-checked="true" aria-label="Automatic Client Updates" data-setting="autoUpdate" class="toggle-switch relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full bg-primary-container p-0.5 transition-colors duration-state-change">
+                  <span class="toggle-thumb pointer-events-none inline-block h-4 w-4 rounded-full bg-on-primary-container transform translate-x-4 transition-transform duration-state-change"></span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: NETWORK & PROXY -->
+        <section id="panel-network" role="tabpanel" hidden class="tab-panel flex flex-col gap-gutter-md">
+          <div class="rounded bg-surface-container-low border border-outline-variant/30 divide-y divide-outline-variant/25">
+            <!-- Ports Grid -->
+            <div class="setting-row grid grid-cols-1 md:grid-cols-2 gap-gutter-lg px-gutter-lg py-gutter-md">
+              <div class="flex flex-col gap-1.5">
+                <label for="socks-port" class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Local SOCKS5 Port</label>
+                <input id="socks-port" type="number" value="10808" class="w-full rounded-sm bg-surface-container-lowest border border-outline-variant/50 px-gutter-sm py-1.5 font-mono text-mono-sm text-on-surface tabular-nums focus:border-primary-container focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <label for="http-port" class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Local HTTP/HTTPS Port</label>
+                <input id="http-port" type="number" value="10809" class="w-full rounded-sm bg-surface-container-lowest border border-outline-variant/50 px-gutter-sm py-1.5 font-mono text-mono-sm text-on-surface tabular-nums focus:border-primary-container focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              </div>
+            </div>
+
+            <!-- Allow LAN -->
+            <div class="setting-row flex items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md">
+              <div class="flex flex-col">
+                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Allow LAN Connections</span>
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Bind local proxy listeners to 0.0.0.0 for consoles and mobile devices.</span>
+              </div>
+              <button type="button" role="switch" aria-checked="false" aria-label="Allow LAN Connections" data-setting="allowLan" class="toggle-switch relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full bg-surface-container-highest p-0.5 transition-colors duration-state-change">
+                <span class="toggle-thumb pointer-events-none inline-block h-4 w-4 rounded-full bg-outline transform translate-x-0 transition-transform duration-state-change"></span>
+              </button>
+            </div>
+
+            <!-- DNS Settings -->
+            <div class="setting-row grid grid-cols-1 md:grid-cols-2 gap-gutter-lg px-gutter-lg py-gutter-md">
+              <div class="flex flex-col gap-1.5">
+                <label for="remote-dns" class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Remote DNS (DoH)</label>
+                <input id="remote-dns" type="text" value="https://1.1.1.1/dns-query" class="w-full rounded-sm bg-surface-container-lowest border border-outline-variant/50 px-gutter-sm py-1.5 font-mono text-mono-sm text-on-surface focus:border-primary-container focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <label for="direct-dns" class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Direct DNS</label>
+                <input id="direct-dns" type="text" value="1.1.1.1" class="w-full rounded-sm bg-surface-container-lowest border border-outline-variant/50 px-gutter-sm py-1.5 font-mono text-mono-sm text-on-surface focus:border-primary-container focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              </div>
+            </div>
+
+            <!-- IPv6 Mode -->
+            <div class="setting-row flex items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md">
+              <div class="flex flex-col">
+                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">IPv6 Routing</span>
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Control how IPv6 traffic is handled inside the tunnel.</span>
+              </div>
+              <select aria-label="IPv6 Routing" class="w-44 rounded-sm bg-surface-container-lowest border border-outline-variant/50 px-gutter-sm py-1.5 font-body text-body-sm text-on-surface focus:border-primary-container focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <option value="prefer-v4" selected>Prefer IPv4</option>
+                <option value="disable">Disable IPv6</option>
+                <option value="enable">Enable Dual-Stack</option>
+              </select>
+            </div>
+
+            <!-- Bypass List -->
+            <div class="setting-row flex flex-col gap-1.5 px-gutter-lg py-gutter-md">
+              <label for="proxy-bypass" class="font-title text-title-md text-on-surface" data-design-text-token="title-md">System Proxy Bypass List</label>
+              <input id="proxy-bypass" type="text" value="localhost;127.*;10.*;172.16.*;192.168.*;*.local" class="w-full rounded-sm bg-surface-container-lowest border border-outline-variant/50 px-gutter-sm py-1.5 font-mono text-mono-sm text-on-surface focus:border-primary-container focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: TUN & CORE -->
+        <section id="panel-tun" role="tabpanel" hidden class="tab-panel flex flex-col gap-gutter-md">
+          <div class="rounded bg-surface-container-low border border-outline-variant/30 divide-y divide-outline-variant/25">
+            <div class="setting-row flex items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md">
+              <div class="flex flex-col">
+                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Default Core Engine</span>
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Engine used for new connections unless overridden by a node.</span>
+              </div>
+              <select aria-label="Default Core Engine" class="w-44 rounded-sm bg-surface-container-lowest border border-outline-variant/50 px-gutter-sm py-1.5 font-body text-body-sm text-on-surface focus:border-primary-container focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <option value="xray" selected>Xray-core (v1.8.24)</option>
+                <option value="singbox">sing-box (v1.10.1)</option>
+              </select>
+            </div>
+
+            <div class="setting-row grid grid-cols-1 md:grid-cols-3 gap-gutter-lg px-gutter-lg py-gutter-md">
+              <div class="flex flex-col gap-1.5">
+                <label for="tun-name" class="font-title text-title-md text-on-surface" data-design-text-token="title-md">TUN Interface</label>
+                <input id="tun-name" type="text" value="UnityEdge-TUN" class="w-full rounded-sm bg-surface-container-lowest border border-outline-variant/50 px-gutter-sm py-1.5 font-mono text-mono-sm text-on-surface focus:border-primary-container focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <label for="tun-stack" class="font-title text-title-md text-on-surface" data-design-text-token="title-md">TUN Stack</label>
+                <select id="tun-stack" class="w-full rounded-sm bg-surface-container-lowest border border-outline-variant/50 px-gutter-sm py-1.5 font-body text-body-sm text-on-surface focus:border-primary-container focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <option value="system" selected>System</option>
+                  <option value="gvisor">gVisor</option>
+                  <option value="mixed">Mixed</option>
+                </select>
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <label for="tun-mtu" class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Default MTU</label>
+                <input id="tun-mtu" type="number" min="1280" max="1500" value="1400" class="w-full rounded-sm bg-surface-container-lowest border border-outline-variant/50 px-gutter-sm py-1.5 font-mono text-mono-sm text-on-surface tabular-nums focus:border-primary-container focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              </div>
+            </div>
+
+            <div class="setting-row flex items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md">
+              <div class="flex flex-col">
+                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Strict Route &amp; Kill Switch</span>
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Block all non-tunnel traffic if the VPN core drops unexpectedly.</span>
+              </div>
+              <button type="button" role="switch" aria-checked="true" aria-label="Strict Route &amp; Kill Switch" data-setting="killSwitch" class="toggle-switch relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full bg-primary-container p-0.5 transition-colors duration-state-change">
+                <span class="toggle-thumb pointer-events-none inline-block h-4 w-4 rounded-full bg-on-primary-container transform translate-x-4 transition-transform duration-state-change"></span>
+              </button>
+            </div>
+
+            <div class="setting-row flex items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md">
+              <div class="flex flex-col">
+                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Traffic Sniffing</span>
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Inspect TLS/HTTP headers to apply domain-based routing rules accurately.</span>
+              </div>
+              <button type="button" role="switch" aria-checked="true" aria-label="Traffic Sniffing" data-setting="sniffing" class="toggle-switch relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full bg-primary-container p-0.5 transition-colors duration-state-change">
+                <span class="toggle-thumb pointer-events-none inline-block h-4 w-4 rounded-full bg-on-primary-container transform translate-x-4 transition-transform duration-state-change"></span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: APPEARANCE & HOTKEYS -->
+        <section id="panel-appearance" role="tabpanel" hidden class="tab-panel flex flex-col gap-gutter-md">
+          <div class="rounded bg-surface-container-low border border-outline-variant/30 divide-y divide-outline-variant/25">
+            <div class="setting-row flex items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md">
+              <div class="flex flex-col">
+                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Theme Surface</span>
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Dark navy gaming aesthetic tailored for Windows 11.</span>
+              </div>
+              <select aria-label="Theme Surface" class="w-48 rounded-sm bg-surface-container-lowest border border-outline-variant/50 px-gutter-sm py-1.5 font-body text-body-sm text-on-surface focus:border-primary-container focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <option value="navy" selected>Dark Navy (Default)</option>
+                <option value="obsidian">Obsidian Slate</option>
+              </select>
+            </div>
+
+            <div class="setting-row flex items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md">
+              <div class="flex flex-col">
+                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Compact Native Density</span>
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Tighter spacing across server lists, logs, and dashboard widgets.</span>
+              </div>
+              <button type="button" role="switch" aria-checked="true" aria-label="Compact Native Density" data-setting="compactDensity" class="toggle-switch relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full bg-primary-container p-0.5 transition-colors duration-state-change">
+                <span class="toggle-thumb pointer-events-none inline-block h-4 w-4 rounded-full bg-on-primary-container transform translate-x-4 transition-transform duration-state-change"></span>
+              </button>
+            </div>
+
+            <div class="setting-row flex items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md">
+              <div class="flex flex-col">
+                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Toggle Connection Hotkey</span>
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Global keyboard shortcut to connect or disconnect.</span>
+              </div>
+              <kbd class="px-gutter-md py-1 rounded-sm bg-surface-container-lowest border border-outline-variant/50 font-mono text-mono-sm text-primary tabular-nums">Ctrl + Shift + U</kbd>
+            </div>
+
+            <div class="setting-row flex items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md">
+              <div class="flex flex-col">
+                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Switch Best Server Hotkey</span>
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Instantly test latency and switch to the fastest node.</span>
+              </div>
+              <kbd class="px-gutter-md py-1 rounded-sm bg-surface-container-lowest border border-outline-variant/50 font-mono text-mono-sm text-secondary tabular-nums">Ctrl + Shift + B</kbd>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: BACKUP & RESET -->
+        <section id="panel-backup" role="tabpanel" hidden class="tab-panel flex flex-col gap-gutter-md">
+          <div class="rounded bg-surface-container-low border border-outline-variant/30 divide-y divide-outline-variant/25">
+            <div class="setting-row flex items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md">
+              <div class="flex flex-col">
+                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Export Configuration</span>
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Save servers, routing rules, and preferences to a JSON backup.</span>
+              </div>
+              <button type="button" id="btn-export-config" class="inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded-sm bg-surface-container-high text-on-surface border border-outline-variant/40 hover:bg-surface-container-highest font-label text-label-sm transition-colors duration-state-change cursor-pointer">
+                <span class="material-symbols-outlined text-body-lg" aria-hidden="true">download</span>
+                <span data-design-text-token="label-sm">Export JSON</span>
+              </button>
+            </div>
+
+            <div class="setting-row flex items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md">
+              <div class="flex flex-col">
+                <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Import Configuration</span>
+                <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Restore settings and routing profiles from a backup file.</span>
+              </div>
+              <button type="button" id="btn-import-config" class="inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded-sm bg-surface-container-high text-on-surface border border-outline-variant/40 hover:bg-surface-container-highest font-label text-label-sm transition-colors duration-state-change cursor-pointer">
+                <span class="material-symbols-outlined text-body-lg" aria-hidden="true">upload</span>
+                <span data-design-text-token="label-sm">Import JSON</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Isolated Danger Zone -->
+          <div class="rounded bg-error-container/15 border border-error/40 px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex flex-col">
+              <span class="font-title text-title-md text-error" data-design-text-token="title-md">Reset All Settings</span>
+              <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Restore default ports, TUN parameters, and routing preferences.</span>
+            </div>
+            <button type="button" id="btn-reset-open" class="inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded-sm bg-error-container text-on-error-container hover:bg-error hover:text-on-error font-label text-label-sm transition-colors duration-state-change cursor-pointer">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">restart_alt</span>
+              <span data-design-text-token="label-sm">Reset Defaults</span>
+            </button>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Confirmation Dialog for Reset -->
+  <dialog id="reset-dialog" class="rounded bg-surface-container border border-outline-variant/50 text-on-surface p-0 w-full max-w-md shadow-2xl">
+    <div class="flex flex-col gap-gutter-md p-gutter-lg">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-error text-headline-md" aria-hidden="true">warning</span>
+        <h2 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Reset All Settings?</h2>
+      </div>
+      <p class="font-body text-body-sm text-on-surface-variant text-pretty" data-design-text-token="body-sm">
+        This will restore General, Network &amp; Proxy, and TUN &amp; Core preferences back to factory defaults. Your saved subscriptions and server nodes will remain intact.
+      </p>
+      <div class="flex items-center justify-end gap-gutter-sm pt-gutter-sm border-t border-outline-variant/25">
+        <button id="btn-reset-cancel" type="button" class="px-gutter-md py-1.5 rounded-sm bg-surface-container-high text-on-surface hover:bg-surface-container-highest font-label text-label-sm cursor-pointer">Cancel</button>
+        <button id="btn-reset-confirm" type="button" class="px-gutter-md py-1.5 rounded-sm bg-error-container text-on-error-container hover:bg-error hover:text-on-error font-label text-label-sm cursor-pointer">Confirm Reset</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    (function () {
+      const tabButtons = document.querySelectorAll('.tab-btn');
+      const tabPanels = document.querySelectorAll('.tab-panel');
+      const statusEl = document.getElementById('settings-status');
+      const searchInput = document.getElementById('settings-search');
+      const saveBtn = document.getElementById('btn-save-settings');
+      const resetDialog = document.getElementById('reset-dialog');
+      const resetOpenBtn = document.getElementById('btn-reset-open');
+      const resetCancelBtn = document.getElementById('btn-reset-cancel');
+      const resetConfirmBtn = document.getElementById('btn-reset-confirm');
+
+      function markDirty() {
+        statusEl.textContent = 'Unsaved changes';
+        statusEl.classList.remove('text-on-surface-variant', 'text-success');
+        statusEl.classList.add('text-warning');
+      }
+
+      function markSaved(message) {
+        statusEl.textContent = message || 'All changes saved';
+        statusEl.classList.remove('text-warning', 'text-on-surface-variant');
+        statusEl.classList.add('text-success');
+      }
+
+      // Tab Switching
+      tabButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-tab');
+          tabButtons.forEach((b) => {
+            const active = b === btn;
+            b.setAttribute('aria-selected', String(active));
+            b.classList.toggle('bg-surface-container-high', active);
+            b.classList.toggle('text-primary', active);
+            b.classList.toggle('text-on-surface-variant', !active);
+          });
+          tabPanels.forEach((panel) => {
+            panel.hidden = panel.id !== 'panel-' + target;
+          });
+        });
+      });
+
+      // Toggle Switches
+      document.querySelectorAll('.toggle-switch').forEach((sw) => {
+        sw.addEventListener('click', () => {
+          const next = sw.getAttribute('aria-checked') !== 'true';
+          sw.setAttribute('aria-checked', String(next));
+          const thumb = sw.querySelector('.toggle-thumb');
+          if (next) {
+            sw.classList.remove('bg-surface-container-highest');
+            sw.classList.add('bg-primary-container');
+            thumb.classList.remove('translate-x-0', 'bg-outline');
+            thumb.classList.add('translate-x-4', 'bg-on-primary-container');
+          } else {
+            sw.classList.remove('bg-primary-container');
+            sw.classList.add('bg-surface-container-highest');
+            thumb.classList.remove('translate-x-4', 'bg-on-primary-container');
+            thumb.classList.add('translate-x-0', 'bg-outline');
+          }
+          markDirty();
+        });
+      });
+
+      // Inputs & Selects mark dirty
+      document.querySelectorAll('main input:not(#settings-search), main select').forEach((el) => {
+        el.addEventListener('change', markDirty);
+        el.addEventListener('input', markDirty);
+      });
+
+      // Search filter across all setting rows
+      searchInput.addEventListener('input', () => {
+        const q = searchInput.value.trim().toLowerCase();
+        if (!q) {
+          // Restore active tab view
+          const activeBtn = document.querySelector('.tab-btn[aria-selected="true"]');
+          const activeTarget = activeBtn ? activeBtn.getAttribute('data-tab') : 'general';
+          tabPanels.forEach((panel) => {
+            panel.hidden = panel.id !== 'panel-' + activeTarget;
+          });
+          document.querySelectorAll('.setting-row').forEach((row) => {
+            row.hidden = false;
+          });
+          return;
+        }
+        tabPanels.forEach((panel) => {
+          let anyVisible = false;
+          panel.querySelectorAll('.setting-row').forEach((row) => {
+            const match = row.textContent.toLowerCase().includes(q);
+            row.hidden = !match;
+            if (match) anyVisible = true;
+          });
+          panel.hidden = !anyVisible;
+        });
+      });
+
+      saveBtn.addEventListener('click', () => markSaved('Saved just now'));
+      document.getElementById('btn-export-config').addEventListener('click', () => markSaved('Config exported'));
+      document.getElementById('btn-import-config').addEventListener('click', () => markSaved('Ready to import'));
+
+      resetOpenBtn.addEventListener('click', () => resetDialog.showModal());
+      resetCancelBtn.addEventListener('click', () => resetDialog.close());
+      resetConfirmBtn.addEventListener('click', () => {
+        resetDialog.close();
+        markSaved('Restored factory defaults');
+      });
+    })();
+  </script>
+
+
+</body></html>
