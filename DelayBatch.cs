@@ -101,7 +101,7 @@ partial class UnityEdge {
     }
 
     async Task TestServers(bool best) {
-        if(delayTest!=null || busy) return;
+        if(delayTest!=null || busy || gameTest!=null || updateDownload!=null) return;
         if(profiles.Length==0) {
             Send(new {kind="testEnd",message="Import a subscription first.",failed=true});
             return;
@@ -112,7 +112,7 @@ partial class UnityEdge {
         string engine=Engine;
         var results=Enumerable.Repeat(-4,list.Length).ToArray();
         int completed=0;
-        autoSelect=best;
+        autoSelect=best && mode!=3;
         string message="Delay test cancelled";
         bool failed=false;
         try {

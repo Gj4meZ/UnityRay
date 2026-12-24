@@ -1,0 +1,51 @@
+<header class="g-heading">
+  <div><h1>Gaming</h1><span id="gaming-badge"></span></div>
+  <div><button id="btn-find-lowest" type="button" class="g-accent">Find best route</button>
+    <button id="toggle-gaming-master" type="button" role="switch" aria-label="Gaming Mode" aria-checked="false"><span></span></button>
+  </div>
+</header>
+<section class="g-panel g-telemetry">
+  <div class="g-row"><div class="g-truncate"><strong id="gaming-server-name"></strong>
+    <span id="gaming-server-meta"></span></div><span class="g-chip" id="summary-stack"></span></div>
+  <div class="g-metrics">
+    <div><span>UDP delay</span><strong id="metric-ping">—</strong></div>
+    <div><span>Jitter</span><strong id="metric-jitter">—</strong></div>
+    <div><span>Probe loss</span><strong id="metric-loss">—</strong></div>
+    <div><span>Score / 100</span><strong id="metric-stability">—</strong></div>
+  </div>
+  <svg aria-label="UDP probe history in milliseconds" class="g-chart" preserveAspectRatio="none" viewBox="0 0 600 60">
+    <defs><linearGradient id="wave" x2="0" y2="1"><stop stop-color="#34dff8" stop-opacity=".24"/><stop offset="1" stop-color="#34dff8" stop-opacity="0"/></linearGradient></defs>
+    <path d="M0 15H600 M0 30H600 M0 45H600" stroke="#90c4ff1a" fill="none"/>
+    <g id="history"></g>
+  </svg>
+  <div id="range"></div><div id="game-detail"></div>
+  <div id="game-scan" hidden><progress max="1" value="0"></progress><span></span></div>
+  <div id="game-routes"></div>
+</section>
+<div class="g-grid">
+  <section class="g-panel">
+    <div class="g-row"><h2><span class="material-symbols-outlined">sports_esports</span>Game library</h2><button id="btn-add-game">Add game</button></div>
+    <div id="games-list"></div>
+    <label class="g-field">Region filter<input id="game-region" maxlength="64" placeholder="Match a server name, e.g. Istanbul"></label>
+    <label class="g-field">Network profile<input id="game-network" list="g-networks" maxlength="50" placeholder="Auto"></label>
+    <datalist id="g-networks"><option>Auto</option><option>Irancell</option><option>MCI</option><option>Rightel</option><option>Shatel</option><option>TCI</option><option>FTTH</option></datalist>
+    <div class="g-row"><label><input id="game-learn" type="checkbox"> Learn locally</label><button id="game-clear">Clear history</button></div>
+    <small id="game-memory"></small>
+  </section>
+  <section class="g-panel">
+    <div class="g-row"><h2><span class="material-symbols-outlined">tune</span>Tunnel</h2><span class="g-chip" id="g-mtu-badge"></span></div>
+    <label><input id="btn-auto-mtu" type="checkbox"> Adaptive MTU</label>
+    <div class="g-row"><input aria-label="MTU slider" id="mtu-slider" max="1500" min="1280" type="range"><input aria-label="MTU" id="mtu-input" type="number" min="1280" max="1500"></div>
+    <small id="gaming-summary"></small>
+    <details id="g-advanced">
+      <summary>UDP relay &amp; Dual Path</summary>
+      <div class="g-host"><label class="g-field">Relay IP<input id="game-host" placeholder="IP address" autocomplete="off"></label>
+      <label class="g-field">Port<input type="number" id="game-port" min="1" max="65535"></label></div>
+      <label class="g-field">Relay key<input id="game-key" type="password" placeholder="32-byte Base64 key" autocomplete="off"></label>
+      <label><input id="game-dual" type="checkbox"> Dual Path for game UDP</label>
+      <small>Requires an authorized relay and two tested routes. Only permitted game destinations will pass. Extra data may be used.</small>
+      <button id="game-forget">Remove relay</button>
+    </details>
+  </section>
+</div>
+<div class="g-row g-footer"><small id="game-help"></small><button class="g-accent" id="game-save">Save settings</button></div>

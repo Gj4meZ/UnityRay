@@ -1,6 +1,8 @@
 Unicode true
 !include "MUI2.nsh"
 !include "x64.nsh"
+!include "FileFunc.nsh"
+Var Updating
 Name "UnityRay"
 OutFile "${OUTPUT}\UnityRay-${VERSION}-windows-x64-setup.exe"
 RequestExecutionLevel user
@@ -23,6 +25,38 @@ Function .onInit
     MessageBox MB_ICONSTOP "UnityRay requires 64-bit Windows."
     Abort
   ${EndIf}
+  StrCpy $Updating 0
+  ${GetParameters} $0
+  ClearErrors
+  ${GetOptions} $0 "/UNITYRAY_PID=" $1
+  IfErrors done
+  System::Call 'kernel32::OpenProcess(i 0x100000, i 0, i r1) p.r2'
+  StrCmp $2 0 failed
+  System::Call 'kernel32::OpenEventW(i 2, i 0, w "Local\UnityRay.Update.$1") p.r3'
+  StrCmp $3 0 failed
+  System::Call 'kernel32::SetEvent(p r3)'
+  System::Call 'kernel32::CloseHandle(p r3)'
+  System::Call 'kernel32::WaitForSingleObject(p r2, i 60000) i.r4'
+  System::Call 'kernel32::CloseHandle(p r2)'
+  StrCmp $4 0 0 failed
+  StrCpy $Updating 1
+  Goto done
+  failed:
+    SetErrorLevel 2
+    Abort
+  done:
+FunctionEnd
+
+Function .onInstSuccess
+  StrCmp $Updating 1 0 done
+  Exec '"$INSTDIR\UnityRay.exe"'
+  done:
+FunctionEnd
+
+Function .onInstFailed
+  StrCmp $Updating 1 0 done
+  MessageBox MB_ICONSTOP "UnityRay could not finish the update. Close any running cores and run the installer again."
+  done:
 FunctionEnd
 
 Section

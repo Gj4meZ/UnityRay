@@ -1,0 +1,14 @@
+.build/
+dist/
+cores/
+ui/flags/
+ui/theme.css
+ui-templates/
+ui-tools/node_modules/
+graphify-out/
+*.zip
+*.exe
+*.dll
+*.woff2
+*.png
+*.bin

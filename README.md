@@ -22,6 +22,20 @@ UnityRay is a Windows x64 VPN and proxy client that can switch between Xray and 
 
 In **Simple Mode**, public IP and country are looked up via [ipwho.is](https://ipwhois.io/documentation). UnityRay uses the selected core while connected and the current Windows network while disconnected.
 
+## Gaming with Xray
+
+1. Disconnect, choose **Xray** and open **Gaming**. Select **Add game** for a dedicated route or use **All apps** to keep normal application and Iran rules. A conflicting Direct rule must be changed before pinning a game.
+2. Optionally enter part of a server name as a region filter and choose a network profile. Save and click **Find best route**. A scan runs in batches of up to 15. It scores UDP reply delay, jitter, tail latency, spikes and missing replies. Local history can contribute up to 15% of the ranking. Turn learning off or clear history to discard those records.
+3. Enable **Gaming** and connect from Home. Game-specific routes use the selected executable's full path. The default route remains available to other programs. A route selection is scoped to the network and six-hour time window where it was measured. Run the test again after changing networks or subscriptions.
+
+The default test sends small DNS questions through each candidate to 1.1.1.1. Resolver filtering or throttling can cause missing replies. These measurements describe the probe destination. Check the game's own telemetry for actual match latency. Adaptive MTU uses an adapter estimate by default. An optional [UDP relay](relay/README.md) enables padded packet tests, a short load sample, and Dual Path for one selected game's UDP. This is an experimental feature and requires a separately deployed relay. It cannot guarantee packet delivery or reduce every player's ping.
+
+## Windows updates
+
+The sidebar checks the latest 30 GitHub releases at startup and periodically. Click **Ready** for a manual check, or **Update Available** to download the newest compatible stable Windows installer. Simple Mode exposes the same action in the menu. The installer must follow the `vX.Y.Z` tag and `UnityRay-X.Y.Z-windows-x64-setup.exe` naming convention. GitHub must report the size and SHA-256 digest.
+
+The client verifies the download and starts a cancellable five-second countdown. When the installer acknowledges the handoff, the app exits, ends the connection and restarts after installation. The app opens disconnected. Use this repository's current installer script for future releases so the handoff is supported.
+
 ## Privacy controls
 
 - **Kill Switch** requires administrator access and can be used with **Iran Direct**. Matching traffic still exits directly through the active core. If traffic stays blocked after a disconnect, use **Release lock** in the dashboard.

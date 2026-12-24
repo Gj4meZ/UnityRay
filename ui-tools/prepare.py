@@ -24,7 +24,7 @@ for doc in docs:
 root.title.string='UnityRay'
 for heading in root.find_all(string=lambda value: value and value.strip() == 'UnityEdge'):
     heading.replace_with(str(heading).replace('UnityEdge','UnityRay'))
-for path in ['theme.css','app.css']:
+for path in ['theme.css','app.css','gaming.css']:
     root.head.append(root.new_tag('link',rel='stylesheet',href=path))
 root.body['class']='bg-surface-dim text-on-surface font-body antialiased'
 root.body.div['id']='frame'
@@ -40,6 +40,9 @@ for label in root.aside.find_all(string=re.compile('v2.4.0|PRO CLIENT')):
     else:
         label.parent['id']='app-version'
         label.replace_with('')
+update=root.new_tag('button',id='windows-update',type='button',title='Check for UnityRay updates')
+update.string='Ready'
+root.select_one('#app-version').find_next_sibling('span').replace_with(update)
 workspace=root.main.parent
 workspace['id']='workspace'
 for page,doc in zip(pages,docs):
@@ -273,16 +276,9 @@ for page,doc in zip(pages,docs):
         grid['id']='db-files'
         grid['class']=['grid','grid-cols-1','md:grid-cols-2','gap-gutter-sm']
     if page=='gaming':
-        main.find(string='Find Lowest Ping').replace_with('Find Lowest Delay')
-        main.find(string='Current Ping').replace_with('Real Delay')
-        main.find(string='Live Latency History (ms)').replace_with('HTTPS delay history (ms)')
-        options=main.select_one('#toggle-udp-opt').parent
-        options.clear()
-        options['id']='gaming-summary'
-        main.find(string=re.compile('Full Cone')).replace_with('UDP via TUN')
-        main.find(string=re.compile('Min 16')).parent['id']='range'
-        main.select_one('svg').clear()
-        main.select_one('svg')['id']='history'
+        main.clear()
+        main.append(BeautifulSoup(Path('ui-templates/gaming-panel.html').read_text(encoding='utf8'),'html.parser'))
+        continue
     if page=='cores':
         main.find_all(recursive=False)[-1].decompose()
         for t in main.select('[data-reinstall]'):
@@ -302,6 +298,7 @@ for dialog in root.select('dialog:not(#sub-dialog)'):
 root.body.append(root.new_tag('output',id='notice',hidden=''))
 root.body.append(root.new_tag('script',src='details.js'))
 root.body.append(root.new_tag('script',src='app.js'))
+root.body.append(root.new_tag('script',src='gaming.js'))
 for asset in root.select('link[href],script[src]'):
     key='src' if asset.name=='script' else 'href'
     asset[key]+='?v='+sha256((Path('ui')/asset[key]).read_bytes()).hexdigest()[:10]

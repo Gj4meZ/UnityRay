@@ -34,7 +34,7 @@
     .animate-ring-2 { animation: pulse-ring 2.6s cubic-bezier(0.2, 0, 0, 1) 1.0s infinite; }
     .animate-spin-connecting { animation: spin-slow 1.1s linear infinite; }
   </style>
-<link href="theme.css?v=f3bcdf4cc4" rel="stylesheet"/><link href="app.css?v=fd79effd30" rel="stylesheet"/></head>
+<link href="theme.css?v=f3bcdf4cc4" rel="stylesheet"/><link href="app.css?v=fd79effd30" rel="stylesheet"/><link href="gaming.css?v=020" rel="stylesheet"/></head>
 <body class="bg-surface-dim text-on-surface font-body antialiased" data-stitch-vh="min-h-[1024px]===min-h-screen">
 <!-- Compact Native Windows Desktop Frame (1100x740) -->
 <div class="w-full max-w-[1100px] min-h-[700px] rounded bg-surface border border-outline-variant/40 shadow-2xl overflow-hidden flex flex-col" id="frame">
@@ -92,9 +92,7 @@
 <!-- Version Footer -->
 <div class="px-gutter-sm pt-gutter-sm border-t border-outline-variant/20 flex items-center justify-between">
 <span class="font-mono text-mono-sm text-outline" id="app-version"></span>
-<span class="inline-flex items-center gap-1 font-label text-label-sm text-success">
-<span class="w-1.5 h-1.5 rounded-full bg-success"></span>Ready
-          </span>
+<button id="windows-update" title="Check for UnityRay updates" type="button">Ready</button>
 </div>
 </aside>
 <!-- Main Workspace (Compact & Structured) -->
@@ -771,126 +769,57 @@
 <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-sm" id="db-files"></div>
 </section>
 </main><main class="flex-1 p-gutter-lg overflow-y-auto flex flex-col gap-gutter-md bg-surface" hidden="" id="gaming">
-<!-- Header Row: Title + Master Gaming Mode Toggle -->
-<div class="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-sm border-b border-outline-variant/25">
-<div class="flex items-center gap-gutter-sm">
-<h1 class="font-headline text-title-lg text-on-surface">Gaming Optimization</h1>
-<span class="px-2 py-0.5 rounded-sm bg-success-container/60 text-on-success-container font-mono text-mono-sm" id="gaming-badge">Gaming Mode ON</span>
-</div>
-<div class="flex items-center gap-gutter-md">
-<button class="inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded-sm bg-surface-container-high text-primary border border-outline-variant/40 hover:bg-surface-container-highest font-label text-label-sm cursor-pointer" disabled="" id="btn-find-lowest" title="Not available in this build" type="button">
-<span aria-hidden="true" class="material-symbols-outlined text-body-lg">bolt</span>
-<span>Find Lowest Delay</span>
-</button>
-<div class="flex items-center gap-gutter-sm">
-<span class="font-label text-label-sm text-on-surface">Master Toggle</span>
-<button aria-checked="true" aria-label="Gaming Mode Master Toggle" class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full bg-primary-container p-0.5 transition-colors duration-state-change" disabled="" id="toggle-gaming-master" role="switch" title="Not available in this build" type="button">
-<span class="pointer-events-none inline-block h-4 w-4 rounded-full bg-on-primary-container transform translate-x-4 transition-transform duration-state-change" id="toggle-gaming-thumb"></span>
-</button>
-</div>
-</div>
-</div>
-<!-- Selected Gaming Server + UDP Status Strip -->
-<section aria-label="Selected gaming server" class="rounded bg-surface-container-low border border-outline-variant/35 px-gutter-md py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm">
-<div class="flex items-center gap-gutter-sm">
-
-<div class="flex flex-col">
-<span class="font-title text-label-lg text-on-surface" id="gaming-server-name">DE-FRA-Gaming-01</span>
-<span class="font-mono text-mono-sm text-on-surface-variant" id="gaming-server-meta">Frankfurt · VLESS Reality · TUN Active</span>
-</div>
-</div>
-<div class="flex items-center gap-gutter-md font-mono text-mono-sm">
-<span class="inline-flex items-center gap-1 text-success">
-<span class="w-1.5 h-1.5 rounded-full bg-success"></span>UDP via TUN</span>
-<span class="text-on-surface-variant">Stack: <strong class="text-on-surface font-medium" id="summary-stack">System</strong></span>
-</div>
+<header class="g-heading">
+  <div><h1>Gaming</h1><span id="gaming-badge"></span></div>
+  <div><button id="btn-find-lowest" type="button" class="g-accent">Find best route</button>
+    <button id="toggle-gaming-master" type="button" role="switch" aria-label="Gaming Mode" aria-checked="false"><span></span></button>
+  </div>
+</header>
+<section class="g-panel g-telemetry">
+  <div class="g-row"><div class="g-truncate"><strong id="gaming-server-name"></strong>
+    <span id="gaming-server-meta"></span></div><span class="g-chip" id="summary-stack"></span></div>
+  <div class="g-metrics">
+    <div><span>UDP delay</span><strong id="metric-ping">—</strong></div>
+    <div><span>Jitter</span><strong id="metric-jitter">—</strong></div>
+    <div><span>Probe loss</span><strong id="metric-loss">—</strong></div>
+    <div><span>Score / 100</span><strong id="metric-stability">—</strong></div>
+  </div>
+  <svg aria-label="UDP probe history in milliseconds" class="g-chart" preserveAspectRatio="none" viewBox="0 0 600 60">
+    <defs><linearGradient id="wave" x2="0" y2="1"><stop stop-color="#34dff8" stop-opacity=".24"/><stop offset="1" stop-color="#34dff8" stop-opacity="0"/></linearGradient></defs>
+    <path d="M0 15H600 M0 30H600 M0 45H600" stroke="#90c4ff1a" fill="none"/>
+    <g id="history"></g>
+  </svg>
+  <div id="range"></div><div id="game-detail"></div>
+  <div id="game-scan" hidden><progress max="1" value="0"></progress><span></span></div>
+  <div id="game-routes"></div>
 </section>
-<!-- Performance Monitoring: 4-Cell Telemetry + Live Latency Chart -->
-<section aria-label="Performance monitoring" class="rounded bg-surface-container-low border border-outline-variant/35 overflow-hidden flex flex-col">
-<div class="grid grid-cols-2 md:grid-cols-4 divide-x divide-outline-variant/25 border-b border-outline-variant/25">
-<div class="px-gutter-md py-gutter-sm flex flex-col">
-<span class="font-label text-label-sm text-on-surface-variant">Real Delay</span>
-<span class="font-mono text-mono-lg text-success tabular-nums" id="metric-ping">18 ms</span>
+<div class="g-grid">
+  <section class="g-panel">
+    <div class="g-row"><h2><span class="material-symbols-outlined">sports_esports</span>Game library</h2><button id="btn-add-game">Add game</button></div>
+    <div id="games-list"></div>
+    <label class="g-field">Region filter<input id="game-region" maxlength="64" placeholder="Match a server name, e.g. Istanbul"></label>
+    <label class="g-field">Network profile<input id="game-network" list="g-networks" maxlength="50" placeholder="Auto"></label>
+    <datalist id="g-networks"><option>Auto</option><option>Irancell</option><option>MCI</option><option>Rightel</option><option>Shatel</option><option>TCI</option><option>FTTH</option></datalist>
+    <div class="g-row"><label><input id="game-learn" type="checkbox"> Learn locally</label><button id="game-clear">Clear history</button></div>
+    <small id="game-memory"></small>
+  </section>
+  <section class="g-panel">
+    <div class="g-row"><h2><span class="material-symbols-outlined">tune</span>Tunnel</h2><span class="g-chip" id="g-mtu-badge"></span></div>
+    <label><input id="btn-auto-mtu" type="checkbox"> Adaptive MTU</label>
+    <div class="g-row"><input aria-label="MTU slider" id="mtu-slider" max="1500" min="1280" type="range"><input aria-label="MTU" id="mtu-input" type="number" min="1280" max="1500"></div>
+    <small id="gaming-summary"></small>
+    <details id="g-advanced">
+      <summary>UDP relay &amp; Dual Path</summary>
+      <div class="g-host"><label class="g-field">Relay IP<input id="game-host" placeholder="IP address" autocomplete="off"></label>
+      <label class="g-field">Port<input type="number" id="game-port" min="1" max="65535"></label></div>
+      <label class="g-field">Relay key<input id="game-key" type="password" placeholder="32-byte Base64 key" autocomplete="off"></label>
+      <label><input id="game-dual" type="checkbox"> Dual Path for game UDP</label>
+      <small>Requires an authorized relay and two tested routes. Only permitted game destinations will pass. Extra data may be used.</small>
+      <button id="game-forget">Remove relay</button>
+    </details>
+  </section>
 </div>
-<div class="px-gutter-md py-gutter-sm flex flex-col">
-<span class="font-label text-label-sm text-on-surface-variant">Jitter</span>
-<span class="font-mono text-mono-lg text-primary tabular-nums" id="metric-jitter">1.2 ms</span>
-</div>
-<div class="px-gutter-md py-gutter-sm flex flex-col">
-<span class="font-label text-label-sm text-on-surface-variant">Packet Loss</span>
-<span class="font-mono text-mono-lg text-success tabular-nums" id="metric-loss">0.0%</span>
-</div>
-<div class="px-gutter-md py-gutter-sm flex flex-col">
-<span class="font-label text-label-sm text-on-surface-variant">Connection Stability</span>
-<span class="font-mono text-mono-lg text-on-surface tabular-nums" id="metric-stability">99.8%</span>
-</div>
-</div>
-<div class="p-gutter-md flex flex-col gap-gutter-xs">
-<div class="flex items-center justify-between">
-<span class="font-label text-label-sm text-on-surface">HTTPS delay history (ms)</span>
-<span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" id="range">Min 16 ms · Avg 18 ms · Max 22 ms</span>
-</div>
-<svg aria-label="Live latency history chart" class="w-full h-18 overflow-visible" id="history" preserveAspectRatio="none" viewBox="0 0 600 72"></svg>
-</div>
-</section>
-<!-- Bottom 2-Column Grid: TUN Optimization + Game-Specific Routing -->
-<div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-md flex-1">
-<!-- Left: TUN Optimization Settings (6 cols) -->
-<section aria-label="TUN optimization settings" class="md:col-span-6 rounded bg-surface-container-low border border-outline-variant/35 p-gutter-md flex flex-col gap-gutter-sm">
-<div class="flex items-center justify-between pb-gutter-xs border-b border-outline-variant/25">
-<div class="flex items-center gap-gutter-sm">
-<span aria-hidden="true" class="material-symbols-outlined text-primary text-title-md">tune</span>
-<h2 class="font-headline text-title-md text-on-surface">TUN Optimization</h2>
-</div>
-<button class="px-2 py-0.5 rounded-sm bg-surface-container-high text-primary hover:bg-surface-container-highest font-label text-label-sm cursor-pointer" disabled="" id="btn-auto-mtu" title="Not available in this build" type="button">Auto-Detect MTU</button>
-</div>
-<!-- MTU Slider + Numeric Input -->
-<div class="flex flex-col gap-1.5">
-<div class="flex items-center justify-between">
-<label class="font-label text-label-sm text-on-surface" for="mtu-input">MTU Size (1280–1500)</label>
-<input class="w-20 rounded-sm bg-surface-container-lowest border border-outline-variant/50 px-2 py-1 font-mono text-mono-sm text-primary text-right tabular-nums focus:border-primary-container focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" disabled="" id="mtu-input" max="1500" min="1280" title="Not available in this build" type="number" value="1400"/>
-</div>
-<input aria-label="MTU slider" class="w-full accent-primary-container cursor-pointer" disabled="" id="mtu-slider" max="1500" min="1280" title="Not available in this build" type="range" value="1400"/>
-</div>
-<!-- TUN Stack & DNS -->
-<div class="grid grid-cols-2 gap-gutter-sm">
-<div class="flex flex-col gap-1">
-<label class="font-label text-label-sm text-on-surface-variant" for="gaming-tun-stack">TUN Stack</label>
-<select class="w-full rounded-sm bg-surface-container-lowest border border-outline-variant/50 px-gutter-sm py-1.5 font-body text-body-sm text-on-surface focus:border-primary-container focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" disabled="" id="gaming-tun-stack" title="Not available in this build">
-<option selected="" value="System">System (Fastest)</option>
-<option value="gVisor">gVisor</option>
-<option value="Mixed">Mixed</option>
-</select>
-</div>
-<div class="flex flex-col gap-1">
-<label class="font-label text-label-sm text-on-surface-variant" for="gaming-dns">Gaming DNS</label>
-<select class="w-full rounded-sm bg-surface-container-lowest border border-outline-variant/50 px-gutter-sm py-1.5 font-body text-body-sm text-on-surface focus:border-primary-container focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" disabled="" id="gaming-dns" title="Not available in this build">
-<option selected="" value="1.1.1.1">1.1.1.1 (Cloudflare)</option>
-<option value="8.8.8.8">8.8.8.8 (Google)</option>
-<option value="9.9.9.9">9.9.9.9 (Quad9)</option>
-</select>
-</div>
-</div>
-<!-- UDP Optimization Toggle -->
-<div class="flex items-center justify-between pt-gutter-xs border-t border-outline-variant/20" id="gaming-summary"></div>
-</section>
-<!-- Right: Game-Specific Routing (6 cols) -->
-<section aria-label="Game-specific routing" class="md:col-span-6 rounded bg-surface-container-low border border-outline-variant/35 p-gutter-md flex flex-col gap-gutter-sm">
-<div class="flex items-center justify-between pb-gutter-xs border-b border-outline-variant/25">
-<div class="flex items-center gap-gutter-sm">
-<span aria-hidden="true" class="material-symbols-outlined text-secondary text-title-md">stadia_controller</span>
-<h2 class="font-headline text-title-md text-on-surface">Game-Specific Routing</h2>
-</div>
-<button class="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-surface-container-high text-primary hover:bg-surface-container-highest font-label text-label-sm cursor-pointer" disabled="" id="btn-add-game" title="Not available in this build" type="button">
-<span aria-hidden="true" class="material-symbols-outlined text-body-md">add</span>
-<span>Add Game</span>
-</button>
-</div>
-<div class="divide-y divide-outline-variant/20" id="games-list">
-<!-- Populated by script -->
-</div>
-</section>
-</div>
+<div class="g-row g-footer"><small id="game-help"></small><button class="g-accent" id="game-save">Save settings</button></div>
 </main><main class="flex-1 p-gutter-lg overflow-y-auto flex flex-col gap-gutter-md bg-surface" hidden="" id="cores">
 <!-- Header Row -->
 <div class="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-sm border-b border-outline-variant/25">
@@ -1119,4 +1048,4 @@
 </button>
 </div>
 </form>
-</dialog><output hidden="" id="notice"></output><script src="details.js?v=a5c041e1a1"></script><script src="app.js?v=c42b5821f9"></script></body></html>
+</dialog><output hidden="" id="notice"></output><script src="details.js?v=a5c041e1a1"></script><script src="app.js?v=020"></script><script src="gaming.js?v=020"></script></body></html>

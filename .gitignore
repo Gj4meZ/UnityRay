@@ -9,6 +9,9 @@ node_modules/
 ui-tools/theme.cjs
 profiles.bin
 profiles.bin.tmp
+graphify-out/
+relay/*.json
+relay/*.env
 cores/*
 !cores/unityfier.ppx
 !cores/offline/

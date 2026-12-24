@@ -59,6 +59,8 @@ function applyViewMode() {
     const compact=simple && !home.hidden;
     const subpage=simple && home.hidden;
     document.body.classList.toggle('simple-subpage',subpage);
+    const toolbar=id('view-toolbar');
+    if(!subpage && toolbar.parentElement!==home) home.prepend(toolbar);
     if(compact!==document.body.classList.contains('simple-home')) {
         const modes=id('home-mode');
         const selectors=id('home-selectors');
@@ -82,9 +84,7 @@ function applyViewMode() {
         id('simple-ports').hidden=!compact;
         home.scrollTop=0;
     }
-    const toolbar=id('view-toolbar');
-    const toolbarParent=subpage?id('workspace'):home;
-    if(toolbar.parentElement!==toolbarParent) toolbarParent.prepend(toolbar);
+    if(subpage && toolbar.parentElement!==id('workspace')) id('workspace').prepend(toolbar);
     id('simple-mode').setAttribute('aria-pressed',String(simple));
     text('simple-mode',simple?'Full dashboard':'Simple Mode');
     if(!simple) {
@@ -305,7 +305,7 @@ function requestDelay(best=false) {
 }
 click('btn-test-all',()=>requestDelay());
 click('btn-best-server',()=>requestDelay(true));
-click('btn-find-lowest',()=>requestDelay(true));
+click('btn-find-lowest',()=>scanGames());
 click('btn-favorites',()=>{favoritesOnly=!favoritesOnly;renderServers()});
 click('btn-sort-latency',()=>{sorting=!sorting;renderServers()});
 enable(id('server-search')).oninput=renderServers;
@@ -590,24 +590,7 @@ function gaming(item) {
         control.setAttribute('aria-checked',String(!!state.gaming));
     text('gaming-badge',state.gaming?(state.mode===3?'Gaming active':'Gaming selected'):'Gaming off');
     text('summary-stack',state.engine==='xray'?'Xray':'System');
-    const summary=state.engine==='xray'
-        ? 'Xray · 64 KiB buffer · 5 min idle timeout'
-        : 'System stack · 5 min UDP timeout · QUIC detection on UDP 443';
-    text('gaming-summary',state.gaming?summary:'Standard tunnel settings');
-    text('metric-ping',realDelay(state.server));
-    const values=samples.filter(v=>v>=0);
-    const mean=nums=>nums.reduce((sum,v)=>sum+v,0)/nums.length;
-    const changes=values.slice(1).map((v,i)=>Math.abs(v-values[i]));
-    text('metric-jitter',changes.length?mean(changes).toFixed(1)+' ms':'—');
-    text('metric-loss','—');
-    text('metric-stability','—');
-    text('range',values.length?state.engine+' · Average '+mean(values).toFixed(1)+' ms':'Run an HTTPS delay test');
-    const line=document.createElementNS('http://www.w3.org/2000/svg','polyline');
-    line.setAttribute('points',values.map((v,i)=>i*600/Math.max(1,values.length-1)+','+(70-v*65/Math.max(1,...values))).join(' '));
-    line.setAttribute('fill','none');
-    line.setAttribute('stroke','#00e5ff');
-    line.setAttribute('stroke-width','2');
-    id('history').replaceChildren(line);
+    renderGamingProfile();
 }
 function renderLogs() {
     const query=id('log-search').value.toLowerCase();
@@ -828,4 +811,4 @@ bridge.addEventListener('message',({data})=>{
     if(data.kind==='error') error=true;
 });
 setInterval(updateClock,1000);
-send('ready');
+// gaming.js registers its event handlers before sending ready.

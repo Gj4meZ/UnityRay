@@ -18,7 +18,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-[assembly: System.Reflection.AssemblyVersion("0.1.35")]
+[assembly: System.Reflection.AssemblyVersion("0.2.0")]
 [assembly: System.Reflection.AssemblyProduct("UnityRay")]
 [assembly: System.Reflection.AssemblyTitle("UnityRay")]
 
@@ -141,6 +141,7 @@ partial class UnityEdge : Form {
         public bool KillSwitch,WebRtc;
         public List<AppRoute> AppRoutes=new List<AppRoute>();
         public int GamingMtu=1380;
+        public GameOptions Gaming=new GameOptions();
         public List<Subscription> Items=new List<Subscription>();
     }
     Preferences prefs=new Preferences();
@@ -155,6 +156,7 @@ partial class UnityEdge : Form {
         var nodes=prefs.Items.Count==0?new Profile[0]:Profile.Parse(prefs.Items[index].Body);
         Stop(true);
         profiles=nodes;
+        gameResults=null;
         prefs.Selected=index;
         prefs.Server=server>=0 && server<nodes.Length?server:0;
     }
@@ -205,6 +207,7 @@ partial class UnityEdge : Form {
         Shown+=async(s,e)=>{
             try {
                 Directory.CreateDirectory(folder);
+                WindowsRelease.CleanDownloads(folder);
                 if(File.Exists(FileName)) {
                     var bytes=ProtectedData.Unprotect(File.ReadAllBytes(FileName),null,DataProtectionScope.CurrentUser);
                     prefs=json.Deserialize<Preferences>(Encoding.UTF8.GetString(bytes));
@@ -233,6 +236,7 @@ partial class UnityEdge : Form {
                 Publish();
             }
             if(ready) {
+                CheckWindowsUpdate();
                 Traffic();
                 if(Visible && WindowState!=FormWindowState.Minimized) UpdateLiveDelay();
             }
@@ -245,6 +249,8 @@ partial class UnityEdge : Form {
             }
             exiting=true;
             ready=false;
+            lifetime.Cancel();
+            if(gameTest!=null) gameTest.Cancel();
             monitor.Stop();
             if(delayTest!=null) delayTest.Cancel();
             tray.Visible=false;
@@ -326,6 +332,7 @@ partial class UnityEdge : Form {
             canRefresh=prefs.Items.Count>0 && IsRemote(prefs.Items[prefs.Selected].Source),
             usage=prefs.Items.Select(s=>s.Usage).ToArray(),gaming=prefs.Target==3,gamingMtu=prefs.GamingMtu,session,
             nodes=profiles.Select(p=>new {name=p.Label,host=p.Host,protocol=p.Protocol,transport=p.Transport}).ToArray(),
+            game=prefs.Gaming.Public(),gameLink=gameSession==null?null:gameSession.State(),gameResults,
             xray=Cores.Version("xray"),singbox=Cores.Version("sing-box")});
     }
     async void Traffic() {
@@ -444,6 +451,7 @@ partial class UnityEdge : Form {
         prefs.Items[index]=item;
         prefs.Server=selected;
         profiles=nodes;
+        gameResults=null;
         if(activeMode<0 || previous.Body==item.Body) return;
         Exception failure;
         try {
@@ -633,10 +641,23 @@ partial class UnityEdge : Form {
         if(r.action=="ready") {
             ready=true;
             Publish();
+            if(updateDisplay!=null) Send(updateDisplay);
             if(resumeTun && (prefs.Target==2 || prefs.Target==3 || prefs.KillSwitch || prefs.WebRtc) && mode<0) {
                 resumeTun=false;
                 await HandleRequest(json.Serialize(new {action="power"}));
             }
+            return;
+        }
+        if(r.action=="appUpdate") {await InstallUpdate();return;}
+        if(r.action=="cancelUpdate") {if(updateDownload!=null) updateDownload.Cancel();return;}
+        if(updateDownload!=null) {
+            Send(new {kind="pending",message="Cancel the update before changing your connection."});
+            return;
+        }
+        if(r.action=="gameCancel") {if(gameTest!=null) gameTest.Cancel();return;}
+        if(r.action=="gameTest") {await TestGaming();return;}
+        if(gameTest!=null) {
+            Send(new {kind="pending",message="Finish or cancel the gaming test first."});
             return;
         }
         if(r.action=="cancelDelay") {
@@ -681,6 +702,9 @@ partial class UnityEdge : Form {
         Publish();
         try {
             switch(r.action) {
+                case "gameSettings": case "gameAdd": case "gameSelect": case "gameRemove": case "gameClear":
+                    ChangeGame(r);
+                    break;
                 case "import": await Import(r.value,r.name,-1); break;
                 case "clipboard": await Import(Clipboard.GetText(),"",-1); break;
                 case "pasteSubscription": await PasteSubscription(); break;
@@ -705,6 +729,7 @@ partial class UnityEdge : Form {
                     break;
                 case "server":
                     if(r.index<0 || r.index>=profiles.Length) throw new Exception("Invalid server");
+                    if(prefs.Gaming.selected<0) gameResults=null;
                     prefs.Server=r.index;
                     if(r.value=="connect") await Switch(prefs.Target);
                     else restart=true;
@@ -751,8 +776,9 @@ partial class UnityEdge : Form {
                     break;
                 case "gamingMtu":
                     if(r.index<1280 || r.index>1500) throw new Exception("MTU must be 1280–1500.");
+                    if(mode==3) throw new InvalidOperationException("Disconnect Gaming before changing the MTU.");
                     prefs.GamingMtu=r.index;
-                    restart=mode==3;
+                    prefs.Gaming.adaptive=false;
                     break;
                 case "settings":
                     if(r.index<1280 || r.index>1500) throw new Exception("MTU must be 1280–1500.");
@@ -907,6 +933,7 @@ partial class UnityEdge : Form {
         status="Application routing saved";
     }
     void Stop(bool retainLock=false) {
+        if(gameSession!=null) {gameSession.Dispose();gameSession=null;}
         lanAddresses=new string[0];
         var client=liveClient;
         liveClient=null;
@@ -938,7 +965,7 @@ partial class UnityEdge : Form {
         if(profile==null) throw new Exception("Import a subscription or share link first.");
         bool gaming=target==3;
         bool tun=target==2 || gaming, xray=Engine=="xray";
-        int mtu=gaming?prefs.GamingMtu:prefs.Mtu;
+        int mtu=gaming?GamingMtu():prefs.Mtu;
         if((tun || prefs.KillSwitch || prefs.WebRtc) && !elevated) {
             prefs.Target=target;
             Save();
@@ -971,10 +998,16 @@ partial class UnityEdge : Form {
         var counters=new TrafficMeter(xray,split);
         var lanHosts=lan.Select(ip=>ip.ToString()).ToArray();
         string config=counters.Configure(profile.Config(xray,tun,address,port,mtu,rules,gaming,lanHosts,prefs.LanPort),tun,prefs.KillSwitch,prefs.AppRoutes,target==4);
-        await ValidateConfig(profile,config,rules);
-        if(exiting) return;
         string adapter=Profile.Adapter(xray,gaming);
         try {
+            if(gaming && xray) {
+                var prepared=await SetupGaming(config,profile,address,mtu);
+                if(exiting) {prepared.Item1.Dispose();return;}
+                gameSession=prepared.Item1;
+                config=prepared.Item2;
+            }
+            await ValidateConfig(profile,config,rules);
+            if(exiting) return;
             if(prefs.KillSwitch || prefs.WebRtc) {
                 var old=protection;
                 protection=new NetworkProtection(prefs.KillSwitch,prefs.WebRtc,tun,Cores.Exe(Engine));
@@ -994,6 +1027,13 @@ partial class UnityEdge : Form {
                     (!tun || NetworkInterface.GetAllNetworkInterfaces().Any(n=>n.Name==adapter && n.OperationalStatus==OperationalStatus.Up));
                 if(!ready) continue;
                 if(tun && prefs.KillSwitch) protection.AllowTunnel(adapter);
+                if(gameSession!=null && gameSession.bridge!=null) {
+                    var link=gameSession;
+                    var validation=await Task.WhenAll(new[]{link.main,link.backup}.Select(path=>
+                        Task.Run(()=>path.Sample(3,180,48,lifetime.Token))));
+                    if(exiting) return;
+                    if(validation.Any(row=>row.All(n=>n<0))) throw new InvalidOperationException("Dual Path relay unreachable on one or both routes. Retest or disable Dual Path.");
+                }
                 if(target==4) await proxifier.Start(port,prefs.AppRoutes,counters.Subscriptions.AppVpnPort);
                 // Explicit HTTP CONNECT keeps system-proxy browsers off the
                 // unreliable QUIC path. Other apps still use TUN or Proxifier.
@@ -1005,6 +1045,8 @@ partial class UnityEdge : Form {
                 if(target!=4) counters.Apps=new AppUsage(tun,port,process.Id,xray && elevated);
                 meter=counters;
                 session++;
+                if(upgrade==null) checkAgain=DateTime.MinValue;
+                if(gameSession!=null) MonitorGame(gameSession,counters);
                 status=Engine+" · "+(target==4?proxifier.Label+" · SOCKS5":tun?adapter+" · MTU "+mtu:"HTTP + SOCKS5 · 127.0.0.1:10808");
                 return;
             }

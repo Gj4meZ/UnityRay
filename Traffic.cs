@@ -14,6 +14,7 @@ class TrafficMeter {
     readonly Counters direct=new Counters(),proxy=new Counters();
     Dictionary<string,Counters> previous=new Dictionary<string,Counters>();
     public bool Reading;
+    public long TotalBytes;
     public AppUsage Apps;
 
     public TrafficMeter(bool useXray,bool iran) {
@@ -99,6 +100,12 @@ class TrafficMeter {
             var tags=data.stats["outbound"];
             var d=ReadTag(tags,"direct");
             var p=ReadTag(tags,"proxy");
+            foreach(var key in new[]{"game-a","game-b"}) {
+                var game=ReadTag(tags,key);
+                p.down+=game.down;
+                p.up+=game.up;
+            }
+            TotalBytes=p.down+p.up+d.down+d.up;
             return new {kind="traffic",direct=d,proxy=p,down=d.down+p.down,up=d.up+p.up,apps=usage};
         }
         // Closed connections disappear from the Clash API. Keep only observed deltas by ID.
