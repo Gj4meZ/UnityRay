@@ -27,11 +27,11 @@ class TrafficMeter {
 
     public readonly SubscriptionRoutes Subscriptions=new SubscriptionRoutes();
 
-    public string Configure(string config,bool tun,bool locked=false) {
+    public string Configure(string config,bool tun,bool locked=false,IEnumerable<AppRoute> apps=null,bool proxifier=false) {
         var json=new JavaScriptSerializer();
         var root=json.Deserialize<Map>(config);
         ((Map)((System.Collections.IList)root["outbounds"])[0])["tag"]="proxy";
-        Subscriptions.Configure(root,xray,tun && !locked,splitRouting);
+        Subscriptions.Configure(root,xray,tun && !locked,splitRouting,apps,proxifier);
         if(xray) {
             root["stats"]=new {};
             root["metrics"]=new {tag="metrics",listen=address};

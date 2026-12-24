@@ -1,4 +1,7 @@
-param([string]$MakeNSIS = "${env:ProgramFiles(x86)}\NSIS\makensis.exe")
+param(
+    [string]$MakeNSIS = "${env:ProgramFiles(x86)}\NSIS\makensis.exe",
+    [switch]$InstallerOnly
+)
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
 $stage = Join-Path $PSScriptRoot ('.build\package-' + [guid]::NewGuid())
@@ -22,6 +25,8 @@ $remove += foreach ($dir in (Get-ChildItem $payload -Recurse -Directory | Sort-O
 Set-Content "$stage\remove.nsh" -Value $remove -Encoding ascii
 & $MakeNSIS /V2 "/DVERSION=$version" "/DSTAGE=$stage" "/DOUTPUT=$out" .\installer.nsi
 if ($LASTEXITCODE) { throw 'Installer build failed' }
-Add-Type -AssemblyName System.IO.Compression.FileSystem
-[IO.Compression.ZipFile]::CreateFromDirectory($payload,"$out\UnityRay-$version-windows-x64-portable.zip",[IO.Compression.CompressionLevel]::Optimal,$true)
+if (!$InstallerOnly) {
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    [IO.Compression.ZipFile]::CreateFromDirectory($payload,"$out\UnityRay-$version-windows-x64-portable.zip",[IO.Compression.CompressionLevel]::Optimal,$true)
+}
 Get-ChildItem -LiteralPath $out -File | Get-FileHash -Algorithm SHA256

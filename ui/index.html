@@ -34,7 +34,7 @@
     .animate-ring-2 { animation: pulse-ring 2.6s cubic-bezier(0.2, 0, 0, 1) 1.0s infinite; }
     .animate-spin-connecting { animation: spin-slow 1.1s linear infinite; }
   </style>
-<link href="theme.css?v=f3bcdf4cc4" rel="stylesheet"/><link href="app.css?v=c5cc152078" rel="stylesheet"/></head>
+<link href="theme.css?v=f3bcdf4cc4" rel="stylesheet"/><link href="app.css?v=fd79effd30" rel="stylesheet"/></head>
 <body class="bg-surface-dim text-on-surface font-body antialiased" data-stitch-vh="min-h-[1024px]===min-h-screen">
 <!-- Compact Native Windows Desktop Frame (1100x740) -->
 <div class="w-full max-w-[1100px] min-h-[700px] rounded bg-surface border border-outline-variant/40 shadow-2xl overflow-hidden flex flex-col" id="frame">
@@ -692,12 +692,22 @@
 <h1 class="font-headline text-title-lg text-on-surface">Routing</h1>
 <span class="font-mono text-mono-sm text-primary" id="routing-status">Iran Direct / Others Proxy</span>
 </div>
-<button class="inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded-sm bg-primary-container text-on-primary-container hover:bg-primary font-label text-label-sm transition-colors duration-state-change cursor-pointer" disabled="" id="btn-add-rule" title="Not available in this build" type="button">
-<span aria-hidden="true" class="material-symbols-outlined text-body-lg">add</span>
-<span>Add Custom Rule</span>
-</button>
+
 </div>
 <!-- Routing Profiles Grid -->
+
+<section aria-labelledby="app-routing-title" id="app-routing">
+<div class="app-routing-header">
+<h2 id="app-routing-title">Application routing</h2>
+</div>
+<div class="app-routing-tools">
+<label for="new-app-route-action">Action for new apps</label>
+<select disabled="" id="new-app-route-action" title="Not available in this build"><option value="direct">Direct</option><option value="vpn">VPN</option></select>
+<button class="action" disabled="" id="add-app-route" title="Not available in this build" type="button">Choose apps</button>
+</div>
+<p>Direct bypasses the remote server. VPN overrides Iran Direct for the selected app. Changing rules reconnects an active session.</p>
+<div id="app-route-list"></div>
+</section>
 <section aria-label="Routing profiles" class="flex flex-col gap-gutter-xs">
 <div class="grid grid-cols-2 md:grid-cols-4 gap-gutter-sm">
 <button aria-pressed="true" class="profile-card text-left rounded bg-surface-container border border-primary-container/70 px-gutter-md py-gutter-sm flex flex-col gap-0.5 cursor-pointer transition-colors duration-state-change" data-profile="iran-direct" disabled="" title="Not available in this build" type="button">
@@ -711,14 +721,8 @@
 <span class="font-title text-label-lg text-on-surface">Global Proxy</span>
 <span class="font-body text-body-sm text-on-surface-variant">All traffic via tunnel</span>
 </button>
-<button aria-pressed="false" class="profile-card text-left rounded bg-surface-container-low border border-outline-variant/30 hover:border-outline-variant px-gutter-md py-gutter-sm flex flex-col gap-0.5 cursor-pointer transition-colors duration-state-change" data-profile="direct" disabled="" title="Not available in this build" type="button">
-<span class="font-title text-label-lg text-on-surface">Direct</span>
-<span class="font-body text-body-sm text-on-surface-variant">Bypass proxy for all</span>
-</button>
-<button aria-pressed="false" class="profile-card text-left rounded bg-surface-container-low border border-outline-variant/30 hover:border-outline-variant px-gutter-md py-gutter-sm flex flex-col gap-0.5 cursor-pointer transition-colors duration-state-change" data-profile="custom" disabled="" title="Not available in this build" type="button">
-<span class="font-title text-label-lg text-on-surface">Custom Routing</span>
-<span class="font-body text-body-sm text-on-surface-variant">User-defined rule order</span>
-</button>
+
+
 </div>
 <!-- Profile Summary Strip -->
 <div class="rounded-sm bg-surface-container-low border border-outline-variant/25 px-gutter-md py-1.5 flex flex-wrap items-center gap-gutter-md font-mono text-mono-sm text-on-surface-variant" id="profile-summary">
@@ -734,7 +738,7 @@
 <button aria-selected="true" class="rule-filter-btn px-2.5 py-1 rounded-sm bg-surface-container-high text-primary font-label text-label-sm cursor-pointer" data-rule-filter="all" disabled="" role="tab" title="Not available in this build" type="button">All Rules</button>
 <button aria-selected="false" class="rule-filter-btn px-2.5 py-1 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-sm cursor-pointer" data-rule-filter="Domain" disabled="" role="tab" title="Not available in this build" type="button">Domain</button>
 <button aria-selected="false" class="rule-filter-btn px-2.5 py-1 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-sm cursor-pointer" data-rule-filter="IP / CIDR" disabled="" role="tab" title="Not available in this build" type="button">IP &amp; CIDR</button>
-<button aria-selected="false" class="rule-filter-btn px-2.5 py-1 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-sm cursor-pointer" data-rule-filter="App" disabled="" role="tab" title="Not available in this build" type="button">Application</button>
+
 </div>
 <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" id="rule-count">5 rules</span>
 </div>
@@ -1071,7 +1075,7 @@
 </main></div>
 </div>
 
-<nav aria-label="Application pages" id="simple-menu" popover="auto"><a href="#servers">Servers</a><a href="#subscriptions">Subscriptions</a><a href="#routing">Routing</a><a href="#gaming">Gaming</a><a href="#cores">Core Manager</a><a href="#logs">Logs</a><a href="#settings">Settings</a></nav>
+<nav aria-label="Application pages" id="simple-menu" popover="auto"><a href="#home">Home</a><a href="#servers">Servers</a><a href="#subscriptions">Subscriptions</a><a href="#routing">Routing</a><a href="#gaming">Gaming</a><a href="#cores">Core Manager</a><a href="#logs">Logs</a><a href="#settings">Settings</a></nav>
 <div aria-label="Choose a server" id="server-picker" popover="auto" role="dialog">
 <label class="picker-search"><span class="material-symbols-outlined">search</span>
 <input aria-label="Search servers or protocols" autocomplete="off" id="picker-query" placeholder="Search servers" type="search"/>
@@ -1115,4 +1119,4 @@
 </button>
 </div>
 </form>
-</dialog><output hidden="" id="notice"></output><script src="details.js?v=a5c041e1a1"></script><script src="app.js?v=a648325322"></script></body></html>
+</dialog><output hidden="" id="notice"></output><script src="details.js?v=a5c041e1a1"></script><script src="app.js?v=c42b5821f9"></script></body></html>

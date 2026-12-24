@@ -92,10 +92,12 @@ static class ProxyGuard {
     static Process watcher;
     static string session;
     static object previousServer,previousEnabled;
+    static int appliedEnabled;
     public static bool Lost {get{return watcher!=null && watcher.HasExited;}}
 
-    public static void Enable() {
+    public static void Enable(bool enabled=true) {
         if(watcher!=null) return;
+        appliedEnabled=enabled?1:0;
         session=Guid.NewGuid().ToString("N");
         var path=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"UnityEdgeGuard.exe");
         watcher=Process.Start(new ProcessStartInfo(path,session) {
@@ -110,7 +112,7 @@ static class ProxyGuard {
                 previousEnabled=key.GetValue("ProxyEnable",0);
                 key.SetValue(Owner,session);
                 key.SetValue("ProxyServer",Endpoint);
-                key.SetValue("ProxyEnable",1);
+                key.SetValue("ProxyEnable",appliedEnabled);
             });
         } catch {
             Release();
@@ -125,7 +127,7 @@ static class ProxyGuard {
         if(watcher==null) return;
         Change(key=>{
             if(!Equals(key.GetValue(Owner),session)) return;
-            if(Equals(key.GetValue("ProxyServer"),Endpoint) && Equals(key.GetValue("ProxyEnable"),1)) {
+            if(Equals(key.GetValue("ProxyServer"),Endpoint) && Equals(key.GetValue("ProxyEnable"),appliedEnabled)) {
                 if(previousServer==null) key.DeleteValue("ProxyServer",false);
                 else key.SetValue("ProxyServer",previousServer);
                 key.SetValue("ProxyEnable",Equals(previousServer,Endpoint)?0:previousEnabled);

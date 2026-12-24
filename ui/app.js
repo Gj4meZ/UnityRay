@@ -49,14 +49,16 @@ function navigate() {
     const page = location.hash.slice(1) || 'home';
     all('main').forEach(main=>main.hidden=main.id!==page);
     all('aside a').forEach(link=>link.toggleAttribute('aria-current',link.hash==='#'+page));
+    all('#simple-menu a').forEach(link=>link.toggleAttribute('aria-current',link.hash==='#'+page));
     applyViewMode();
     updatePublicIp();
-    if(state?.simple) send('layoutPage',page);
 }
 function applyViewMode() {
     const simple=Boolean(state?.simple);
     const home=id('home');
     const compact=simple && !home.hidden;
+    const subpage=simple && home.hidden;
+    document.body.classList.toggle('simple-subpage',subpage);
     if(compact!==document.body.classList.contains('simple-home')) {
         const modes=id('home-mode');
         const selectors=id('home-selectors');
@@ -80,6 +82,9 @@ function applyViewMode() {
         id('simple-ports').hidden=!compact;
         home.scrollTop=0;
     }
+    const toolbar=id('view-toolbar');
+    const toolbarParent=subpage?id('workspace'):home;
+    if(toolbar.parentElement!==toolbarParent) toolbarParent.prepend(toolbar);
     id('simple-mode').setAttribute('aria-pressed',String(simple));
     text('simple-mode',simple?'Full dashboard':'Simple Mode');
     if(!simple) {
@@ -451,12 +456,36 @@ function renderProtection(online) {
 }
 all('[data-profile]').slice(0,2).forEach((el,i)=>enable(el).onclick=()=>send('iran','',1-i));
 click('btn-update-db',()=>send('rules'));
+const addAppRoute=enable(id('add-app-route'));
+const newAppRouteAction=enable(id('new-app-route-action'));
+addAppRoute.onclick=()=>send('addAppRoute',newAppRouteAction.value);
 let filter='all';
 all('[data-rule-filter]').forEach(el=>enable(el).onclick=()=>{
     filter=el.dataset.ruleFilter;
     routing();
 });
 function routing() {
+    addAppRoute.disabled=newAppRouteAction.disabled=state.busy;
+    const apps=state.appRoutes||[];
+    id('app-route-list').replaceChildren(...apps.map((app,i)=>{
+        const row=node('div','','app-route');
+        const path=node('span',app.path.split(/[/\\]/).pop(),'app-route-name');
+        path.title=app.path;
+        const action=node('select');
+        action.setAttribute('aria-label','Routing action for '+app.path);
+        for(const [value,label] of [['direct','Direct'],['vpn','VPN']]) {
+            const option=node('option',label);
+            option.value=value;
+            action.append(option);
+        }
+        action.value=app.action;
+        action.onchange=()=>send('editAppRoute',action.value,i);
+        const remove=button('Remove',()=>send('removeAppRoute','',i));
+        action.disabled=remove.disabled=state.busy;
+        row.append(path,action,remove);
+        return row;
+    }));
+    if(!apps.length) id('app-route-list').append(node('p','No application rules yet.'));
     const db=state.database;
     const missing=db.files.some(file=>file.error);
     text('db-status',missing?'Update required':db.pending?'Reconnect to apply':'Installed locally');

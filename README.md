@@ -5,7 +5,7 @@ UnityRay is a Windows x64 VPN and proxy client that can switch between Xray and 
 ## Getting started
 
 1. Install the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) if Windows does not already have it.
-2. Download the installer or portable ZIP from [Releases](https://github.com/Gj4meZ/UnityRay/releases/latest). Run the installer and open UnityRay from Start, or extract the entire ZIP and open UnityRay.exe. Both include Xray and sing-box. Both use the current Windows user's local settings.
+2. Download the Windows x64 installer from [Releases](https://github.com/Gj4meZ/UnityRay/releases/latest), run it, and open UnityRay from Start. The installer includes Xray and sing-box and uses the current Windows user's local settings.
 3. **Iran Direct** can use the bundled GeoIP and GeoSite data on the first connection. Use **Routing → Update from GitHub** whenever you want to refresh the rules. A missing or incomplete update falls back to the bundled data.
 4. On Home, press **Ctrl+V** to add a copied HTTPS subscription link, or import it from Subscriptions. Pasting while connected keeps the current server active.
 

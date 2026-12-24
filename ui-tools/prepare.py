@@ -85,7 +85,7 @@ for page,doc in zip(pages,docs):
         main.select_one('#home-traffic').insert_after(main.select_one('#simple-controls').extract())
         menu=root.new_tag('nav', id='simple-menu', popover='auto')
         menu['aria-label']='Application pages'
-        for key,label in zip(nav[1:],['Servers','Subscriptions','Routing','Gaming','Core Manager','Logs','Settings']):
+        for key,label in zip(nav,['Home','Servers','Subscriptions','Routing','Gaming','Core Manager','Logs','Settings']):
             link=root.new_tag('a',href='#'+key)
             link.string=label
             menu.append(link)
@@ -248,6 +248,24 @@ for page,doc in zip(pages,docs):
         main.find(string=re.compile('HWID')).replace_with('HTTPS subscription, share link or Xray outbound JSON')
         dialog.select_one('label[for=input-sub-url]').string='Subscription URL, share link or Xray JSON'
     if page=='routing':
+        main.select_one('#btn-add-rule').decompose()
+        main.select_one('[data-profile=direct]').decompose()
+        main.select_one('[data-profile=custom]').decompose()
+        main.select_one('[data-rule-filter=App]').decompose()
+        main.select_one('[aria-label="Routing profiles"]').insert_before(BeautifulSoup("""
+        <section id="app-routing" aria-labelledby="app-routing-title">
+          <div class="app-routing-header">
+            <h2 id="app-routing-title">Application routing</h2>
+          </div>
+          <div class="app-routing-tools">
+            <label for="new-app-route-action">Action for new apps</label>
+            <select id="new-app-route-action"><option value="direct">Direct</option><option value="vpn">VPN</option></select>
+            <button type="button" class="action" id="add-app-route">Choose apps</button>
+          </div>
+          <p>Direct bypasses the remote server. VPN overrides Iran Direct for the selected app. Changing rules reconnects an active session.</p>
+          <div id="app-route-list"></div>
+        </section>
+        """,'html.parser'))
         main.select_one('#rules-list').clear()
         main.select_one('#toggle-db-auto').parent.replace_with(BeautifulSoup('<span id="db-status" class="text-label-sm text-primary"></span>','html.parser'))
         grid=main.select_one('.db-updated').parent.parent.parent

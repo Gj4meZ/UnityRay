@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -39,7 +41,7 @@ class ProxifierSession {
         }
         return null;
     }
-    public async Task Start(int port) {
+    public async Task Start(int port,IEnumerable<AppRoute> rules,int vpnPort) {
         CheckAvailable();
         var installed=Installed();
         string portable=Path.Combine(Cores.Root,"proxifier","Proxifier PE","Proxifier.exe");
@@ -49,7 +51,7 @@ class ProxifierSession {
         string id=Guid.NewGuid().ToString("N");
         Label=installed==null?"Proxifier Portable":"Proxifier Installed";
         string profiles=Path.Combine(folder,"Profiles");
-        string profile=SessionProfile(port,installed==null?Path.Combine(profiles,"Default.ppx"):null);
+        string profile=SessionProfile(port,installed==null?Path.Combine(profiles,"Default.ppx"):null,rules,vpnPort);
         if(installed!=null) {
             if(FileVersionInfo.GetVersionInfo(exe).ProductMajorPart!=4)
                 throw new InvalidOperationException("Profile restoration requires Proxifier 4. Your profile was left unchanged.");
@@ -81,7 +83,7 @@ class ProxifierSession {
         if(child.MainWindowHandle!=IntPtr.Zero && child.MainWindowTitle.IndexOf("UnityEdge",StringComparison.OrdinalIgnoreCase)>=0)
             ShowWindowAsync(child.MainWindowHandle,0);
     }
-    static string SessionProfile(int port,string portableTemplate) {
+    static string SessionProfile(int port,string portableTemplate,IEnumerable<AppRoute> rules,int vpnPort) {
         string source=Path.Combine(Cores.Root,"unityfier.ppx");
         if(!File.Exists(source)) source=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"unityfier.ppx");
         if(!File.Exists(source)) throw new FileNotFoundException("Missing unityfier.ppx in the UnityEdge or cores folder.");
@@ -108,11 +110,41 @@ class ProxifierSession {
             profile=profile.Insert(insert,"<Rule enabled=\"true\">\n\t\t\t<Action type=\"Direct\" />\n\t\t\t"+
                 tag+"\n\t\t\t<Name>UnityEdge cores</Name>\n\t\t</Rule>\n\t\t");
         }
+        if(rules.Any()) profile=AddAppRules(profile,port,rules,vpnPort);
         if(portableTemplate==null) return profile;
         // Portable 3.x requires its own product header and engine options.
         string portable=File.ReadAllText(portableTemplate);
         return portable.Substring(0,portable.IndexOf("<ProxyList",StringComparison.Ordinal))+
             profile.Substring(profile.IndexOf("<ProxyList",StringComparison.Ordinal));
+    }
+    static string AddAppRules(string profile,int port,IEnumerable<AppRoute> rules,int vpnPort) {
+        var doc=new XmlDocument {XmlResolver=null,PreserveWhitespace=true};
+        doc.LoadXml(profile);
+        var proxies=doc.DocumentElement["ProxyList"];
+        string vpnId="";
+        if(vpnPort>0) {
+            var vpn=(XmlElement)proxies.SelectSingleNode("Proxy[@type='SOCKS5' and Address='127.0.0.1' and Port='"+port+"']").CloneNode(true);
+            int id=101;
+            while(proxies.SelectSingleNode("Proxy[@id='"+id+"']")!=null) id++;
+            vpnId=id.ToString();
+            vpn.SetAttribute("id",vpnId);
+            vpn["Port"].InnerText=vpnPort.ToString();
+            proxies.AppendChild(vpn);
+        }
+        var list=doc.DocumentElement["RuleList"];
+        var fallback=list.SelectSingleNode("Rule[last()]");
+        foreach(var app in rules) {
+            var rule=doc.CreateElement("Rule");
+            rule.SetAttribute("enabled","true");
+            var action=doc.CreateElement("Action");
+            action.SetAttribute("type",app.action=="vpn"?"Proxy":"Direct");
+            if(app.action=="vpn") action.InnerText=vpnId;
+            rule.AppendChild(action);
+            rule.AppendChild(doc.CreateElement("Applications")).InnerText="\""+app.path+"\"";
+            rule.AppendChild(doc.CreateElement("Name")).InnerText=Path.GetFileName(app.path);
+            list.InsertBefore(rule,fallback);
+        }
+        return doc.OuterXml;
     }
     static bool HasApp(XmlNode apps,string exe) {
         return Array.Exists(apps.InnerText.Split(';'),s=>String.Equals(s.Trim(),exe,StringComparison.OrdinalIgnoreCase));

@@ -18,7 +18,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-[assembly: System.Reflection.AssemblyVersion("0.1.34")]
+[assembly: System.Reflection.AssemblyVersion("0.1.35")]
 [assembly: System.Reflection.AssemblyProduct("UnityRay")]
 [assembly: System.Reflection.AssemblyTitle("UnityRay")]
 
@@ -139,6 +139,7 @@ partial class UnityEdge : Form {
         public bool AllowLan;
         public int LanPort=10808;
         public bool KillSwitch,WebRtc;
+        public List<AppRoute> AppRoutes=new List<AppRoute>();
         public int GamingMtu=1380;
         public List<Subscription> Items=new List<Subscription>();
     }
@@ -317,7 +318,7 @@ partial class UnityEdge : Form {
     string activeRules;
     void Publish() {
         Send(new {kind="state",busy,status,mode,latest,theme=prefs.Theme,simple=prefs.SimpleMode,engine=Engine,iran=prefs.Iran,mtu=prefs.Mtu,
-            lan=prefs.AllowLan,lanPort=prefs.LanPort,lanAddresses,
+            lan=prefs.AllowLan,lanPort=prefs.LanPort,lanAddresses,appRoutes=prefs.AppRoutes,
             kill=prefs.KillSwitch,rtc=prefs.WebRtc,locked=Locked,browsers=protection==null?0:protection.BrowserCount,
             database=Iran.Database(activeRules),version=typeof(UnityEdge).Assembly.GetName().Version.ToString(3),
             target=prefs.Target,index=prefs.Selected,server=prefs.Server,
@@ -642,10 +643,6 @@ partial class UnityEdge : Form {
             if(delayTest!=null) delayTest.Cancel();
             return;
         }
-        if(r.action=="layoutPage") {
-            ApplyWindowLayout(prefs.SimpleMode && r.value=="home");
-            return;
-        }
         if(r.action=="publicIp") {
             if(prefs.SimpleMode) await LookupPublicIp(r.value);
             return;
@@ -770,6 +767,9 @@ partial class UnityEdge : Form {
                     break;
                 case "iran":
                     prefs.Iran=r.index==1; restart=true; break;
+                case "addAppRoute": case "editAppRoute": case "removeAppRoute":
+                    await SetAppRoute(r);
+                    break;
                 case "check":
                     foreach(string key in new[]{"xray","sing-box"}) {
                         if(r.value=="all" || key==r.value)
@@ -860,6 +860,52 @@ partial class UnityEdge : Form {
         }
         throw new InvalidOperationException("Previous LAN settings restored. "+failure.Message,failure);
     }
+    async Task SetAppRoute(Request request) {
+        var old=prefs.AppRoutes;
+        var updated=new List<AppRoute>(old);
+        if(request.action=="addAppRoute") {
+            if(request.value!="direct" && request.value!="vpn") throw new ArgumentException("Choose Direct or VPN.");
+            using(var picker=new OpenFileDialog {
+                Filter="Windows applications (*.exe)|*.exe",CheckFileExists=true,Multiselect=true,
+                Title="Choose applications for routing"
+            }) {
+                if(picker.ShowDialog(this)!=DialogResult.OK) {status="Selection cancelled";return;}
+                foreach(string file in picker.FileNames) {
+                    if(!String.Equals(Path.GetExtension(file),".exe",StringComparison.OrdinalIgnoreCase) ||
+                        file.IndexOfAny(new[]{';','*','?'})>=0)
+                        throw new ArgumentException("Choose an executable path without wildcard or list characters.");
+                    if(!updated.Any(rule=>String.Equals(rule.path,file,StringComparison.OrdinalIgnoreCase)))
+                        updated.Add(new AppRoute {path=file,action=request.value});
+                }
+                if(updated.Count==old.Count) {status="Selected applications already have rules";return;}
+            }
+        } else {
+            if(request.index<0 || request.index>=old.Count) throw new ArgumentException("Application rule is missing.");
+            if(request.action=="removeAppRoute") updated.RemoveAt(request.index);
+            else {
+                if(request.value!="direct" && request.value!="vpn") throw new ArgumentException("Choose Direct or VPN.");
+                if(old[request.index].action==request.value) {status="Application rule is already active";return;}
+                updated[request.index]=new AppRoute {path=old[request.index].path,action=request.value};
+            }
+        }
+        int previousMode=mode;
+        prefs.AppRoutes=updated;
+        Exception failure=null;
+        try {
+            if(previousMode>=0) await Switch(previousMode);
+        } catch(Exception ex) {failure=ex;}
+        if(failure!=null) {
+            prefs.AppRoutes=old;
+            if(mode<0 && !exiting) {
+                try {await Switch(previousMode);}
+                catch(Exception restore) {
+                    throw new InvalidOperationException("Previous rules kept. Reconnect after fixing: "+restore.Message,failure);
+                }
+            }
+            throw new InvalidOperationException("Previous rules kept. "+failure.Message,failure);
+        }
+        status="Application routing saved";
+    }
     void Stop(bool retainLock=false) {
         lanAddresses=new string[0];
         var client=liveClient;
@@ -886,6 +932,8 @@ partial class UnityEdge : Form {
     }
     async Task Switch(int target) {
         if(target==4 && mode!=4) ProxifierSession.CheckAvailable();
+        if(target==4 && prefs.KillSwitch && prefs.AppRoutes.Any(rule=>rule.action=="direct"))
+            throw new InvalidOperationException("Proxifier Direct rules require turning off Kill Switch or using VPN (TUN).");
         var profile=profiles.Length==0?null:profiles[prefs.Server];
         if(profile==null) throw new Exception("Import a subscription or share link first.");
         bool gaming=target==3;
@@ -922,7 +970,7 @@ partial class UnityEdge : Form {
         string rules=split?Iran.ForCore(xray):null;
         var counters=new TrafficMeter(xray,split);
         var lanHosts=lan.Select(ip=>ip.ToString()).ToArray();
-        string config=counters.Configure(profile.Config(xray,tun,address,port,mtu,rules,gaming,lanHosts,prefs.LanPort),tun,prefs.KillSwitch);
+        string config=counters.Configure(profile.Config(xray,tun,address,port,mtu,rules,gaming,lanHosts,prefs.LanPort),tun,prefs.KillSwitch,prefs.AppRoutes,target==4);
         await ValidateConfig(profile,config,rules);
         if(exiting) return;
         string adapter=Profile.Adapter(xray,gaming);
@@ -946,11 +994,11 @@ partial class UnityEdge : Form {
                     (!tun || NetworkInterface.GetAllNetworkInterfaces().Any(n=>n.Name==adapter && n.OperationalStatus==OperationalStatus.Up));
                 if(!ready) continue;
                 if(tun && prefs.KillSwitch) protection.AllowTunnel(adapter);
-                if(target==4) await proxifier.Start(port);
+                if(target==4) await proxifier.Start(port,prefs.AppRoutes,counters.Subscriptions.AppVpnPort);
                 // Explicit HTTP CONNECT keeps system-proxy browsers off the
                 // unreliable QUIC path. Other apps still use TUN or Proxifier.
                 if(target==0) ProxyGuard.Clear();
-                else ProxyGuard.Enable();
+                else ProxyGuard.Enable(target!=4 || prefs.AppRoutes.Count==0);
                 mode=target;
                 lanAddresses=lanHosts;
                 activeRules=rules;

@@ -350,3 +350,32 @@ main:not([hidden]),dialog[open],#server-picker:popover-open,.delay-progress:not(
 @media(max-width:1060px){.picker-main{gap:7px}#quick-server-select{padding:14px 12px}.picker-area{padding:0}.picker-signal .material-symbols-outlined{display:none}#home [data-mode],#home [data-core]{padding:6px}#workspace>aside{width:168px}#workspace main{padding:12px}#home>section:first-of-type{padding:16px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 
+.simple-subpage #workspace{display:grid;grid-template-rows:auto minmax(0,1fr)}
+.simple-subpage #workspace>aside{display:none}
+.simple-subpage #view-toolbar{padding:10px 12px;border-bottom:1px solid #2a3a52;background:#101a2b}
+.simple-subpage .simple-brand{display:flex;align-items:center;gap:8px;margin-right:auto;font-size:15px}
+.simple-subpage .simple-brand img{border-radius:8px}
+.simple-subpage #simple-menu-button{display:grid;place-items:center;width:32px;height:32px;padding:4px}
+.simple-subpage #workspace main{min-height:0;padding:12px;gap:10px;overflow-x:hidden}
+.simple-subpage main :is(h1,h2,p){overflow-wrap:anywhere}
+.simple-subpage #servers>section>div:first-child,.simple-subpage #logs>section>div:first-child:has(+ #log-rows){display:none}
+.simple-subpage .server{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px 76px;gap:6px;padding:9px}
+.simple-subpage .server-name{grid-column:1/4}
+.simple-subpage .server .favorite{grid-column:4;grid-row:1}
+.simple-subpage .server .connect{grid-column:4}
+.simple-subpage .server :is(.speed,.protocol){font-size:10px}
+.simple-subpage .log{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:8px}
+.simple-subpage .log>*:last-child{grid-column:1/-1}
+.simple-subpage .rule{grid-template-columns:22px 70px minmax(0,1fr) 43px;padding:8px;overflow-wrap:anywhere}
+#simple-menu a[aria-current]{background:#244057;color:#b1f1ff}
+#app-routing{display:grid;gap:9px;padding:12px;border:1px solid #34465f;border-radius:10px;background:#141f33}
+.app-routing-header{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.app-routing-tools{display:flex;flex-wrap:wrap;align-items:center;gap:7px;color:#c1d1e5;font-size:12px}
+.app-routing-tools label{margin-right:auto}
+#app-routing-title{font:650 14px Inter}
+#app-routing p{font:12px/1.45 Inter;color:#a6bad2}
+#app-route-list{display:grid;gap:6px}
+.app-route{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;padding:6px;border-radius:7px;background:#101a2b}
+.app-route-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+:is(.app-route,.app-routing-tools) select{padding:5px;border:1px solid #425e7b;border-radius:6px;background:#20354e;font-size:12px}
+
