@@ -83,7 +83,7 @@ class ProxifierSession {
         if(child.MainWindowHandle!=IntPtr.Zero && child.MainWindowTitle.IndexOf("UnityEdge",StringComparison.OrdinalIgnoreCase)>=0)
             ShowWindowAsync(child.MainWindowHandle,0);
     }
-    static string SessionProfile(int port,string portableTemplate,IEnumerable<AppRoute> rules,int vpnPort) {
+    internal static string SessionProfile(int port,string portableTemplate,IEnumerable<AppRoute> rules,int vpnPort) {
         string source=Path.Combine(Cores.Root,"unityfier.ppx");
         if(!File.Exists(source)) source=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"unityfier.ppx");
         if(!File.Exists(source)) throw new FileNotFoundException("Missing unityfier.ppx in the UnityEdge or cores folder.");

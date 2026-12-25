@@ -636,6 +636,7 @@ partial class UnityEdge : Form {
     }
     public class Request {
         public string action {get;set;}
+        public bool reconnect {get;set;}
         public string value {get;set;}
         public string name {get;set;}
         public int index {get;set;}
@@ -816,6 +817,10 @@ partial class UnityEdge : Form {
                     break;
                 case "iran":
                     prefs.Iran=r.index==1; restart=true; break;
+                case "activityRoute":
+                    await SetAppRoute(r);
+                    Send(new {kind="activitySaved"});
+                    return;
                 case "addAppRoute": case "editAppRoute": case "removeAppRoute":
                     await SetAppRoute(r);
                     break;
@@ -918,7 +923,12 @@ partial class UnityEdge : Form {
     async Task SetAppRoute(Request request) {
         var old=prefs.AppRoutes;
         var updated=new List<AppRoute>(old);
-        if(request.action=="addAppRoute") {
+        bool activity=request.action=="activityRoute";
+        if(activity) {
+            if(request.index!=session || meter==null || meter.Apps==null || !meter.Apps.CanRoute(request.name))
+                throw new InvalidOperationException("Application no longer available. Choose its executable under Routing.");
+            AppRoute.SetObserved(updated,request.name,request.value);
+        } else if(request.action=="addAppRoute") {
             if(request.value!="direct" && request.value!="vpn") throw new ArgumentException("Choose Direct or VPN.");
             using(var picker=new OpenFileDialog {
                 Filter="Windows applications (*.exe)|*.exe",CheckFileExists=true,Multiselect=true,
@@ -943,15 +953,16 @@ partial class UnityEdge : Form {
                 updated[request.index]=new AppRoute {path=old[request.index].path,action=request.value};
             }
         }
-        int previousMode=mode;
+        int previousMode=activity && !request.reconnect?-1:mode;
         prefs.AppRoutes=updated;
         Exception failure=null;
         try {
             if(previousMode>=0) await Switch(previousMode);
+            if(activity) Save();
         } catch(Exception ex) {failure=ex;}
         if(failure!=null) {
             prefs.AppRoutes=old;
-            if(mode<0 && !exiting) {
+            if(previousMode>=0 && !exiting && (activity || mode<0)) {
                 try {await Switch(previousMode);}
                 catch(Exception restore) {
                     throw new InvalidOperationException("Previous rules kept. Reconnect after fixing: "+restore.Message,failure);
@@ -959,7 +970,7 @@ partial class UnityEdge : Form {
             }
             throw new InvalidOperationException("Previous rules kept. "+failure.Message,failure);
         }
-        status="Application routing saved";
+        status=activity && !request.reconnect?"Rule saved for the next connection":"Application routing saved";
     }
     void Stop(bool retainLock=false) {
         if(gameSession!=null) {gameSession.Dispose();gameSession=null;}

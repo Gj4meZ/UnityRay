@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Net;
 using System.Runtime.InteropServices;
+using System.Text;
 
 sealed class AppUsage : IDisposable {
     readonly bool tun,limited;
@@ -34,15 +36,44 @@ sealed class AppUsage : IDisposable {
         finally {child.Dispose();}
     }
     public class Item {
-        public string name;
+        public string name,path;
         public long down,up;
+        public bool direct,proxy;
     }
     readonly Dictionary<string,Item> apps=new Dictionary<string,Item>(StringComparer.OrdinalIgnoreCase);
     readonly Dictionary<string,int> owners=new Dictionary<string,int>();
-    readonly Dictionary<int,string> names=new Dictionary<int,string>();
+    readonly Dictionary<int,Item> processes=new Dictionary<int,Item>();
+    readonly HashSet<string> observed=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    [DllImport("kernel32.dll")]
+    static extern IntPtr OpenProcess(uint access,bool inherit,int pid);
+    [DllImport("kernel32.dll",CharSet=CharSet.Unicode)]
+    static extern bool QueryFullProcessImageName(IntPtr process,uint flags,StringBuilder path,ref int length);
+    [DllImport("kernel32.dll")]
+    static extern bool CloseHandle(IntPtr handle);
+    internal static string ImagePath(int pid) {
+        const uint queryLimitedInformation=0x1000;
+        var handle=OpenProcess(queryLimitedInformation,false,pid);
+        if(handle==IntPtr.Zero) return null;
+        try {
+            int length=1024;
+            var path=new StringBuilder(length);
+            return QueryFullProcessImageName(handle,0,path,ref length)?path.ToString():null;
+        } finally {CloseHandle(handle);}
+    }
+    static string LocalExe(string path) {
+        if(String.IsNullOrWhiteSpace(path) || path.Length<4 || !Char.IsLetter(path[0]) ||
+            path[1]!=':' || (path[2]!='\\' && path[2]!='/') || path.IndexOf(':',2)>=0 ||
+            path.IndexOfAny(new[]{';','*','?','"'})>=0 || !path.EndsWith(".exe",StringComparison.OrdinalIgnoreCase)) return null;
+        try {return Path.GetFullPath(path);}
+        catch(ArgumentException) {} catch(NotSupportedException) {} catch(PathTooLongException) {}
+        return null;
+    }
+    public bool CanRoute(string path) {
+        lock(observed) return path!=null && observed.Contains(path) && File.Exists(path);
+    }
     double seconds;
     public void Begin(bool udp) {
-        apps.Clear();names.Clear();owners.Clear();
+        apps.Clear();processes.Clear();owners.Clear();
         seconds=Math.Max(0.1,clock.Elapsed.TotalSeconds);
         clock.Restart();
         if(helper!=null) return;
@@ -85,26 +116,38 @@ sealed class AppUsage : IDisposable {
         }
     }
     static int Port(IntPtr row,int offset) {return (ushort)IPAddress.NetworkToHostOrder(Marshal.ReadInt16(row,offset));}
-    public void Add(string network,string sourcePort,string path,long down,long up) {
+    public void Add(string network,string sourcePort,string path,long down,long up,bool direct=false,bool proxy=false) {
         if(down+up<=0) return;
         int pid;
         owners.TryGetValue(network+sourcePort,out pid);
-        Add(pid,down,up,path);
+        Add(pid,down,up,path,direct,proxy);
     }
-    void Add(int pid,long down,long up,string path=null) {
+    void Add(int pid,long down,long up,string path=null,bool direct=false,bool proxy=false) {
         if(pid==self || pid==corePid) return;
-        string name=null;
-        if(pid>4 && !names.TryGetValue(pid,out name)) {
-            try {using(var p=Process.GetProcessById(pid)) name=p.ProcessName;}
-            catch(Exception) {}
-            names[pid]=name;
+        string executable=LocalExe(path),name=null;
+        if(executable==null && pid>4) {
+            Item process;
+            if(!processes.TryGetValue(pid,out process)) {
+                process=new Item {path=LocalExe(ImagePath(pid))};
+                if(process.path==null) try {using(var p=Process.GetProcessById(pid)) process.name=p.ProcessName;}
+                catch(Exception) {}
+                processes[pid]=process;
+            }
+            executable=process.path;
+            name=process.name;
         }
+        if(executable!=null) name=Path.GetFileNameWithoutExtension(executable);
         if(String.IsNullOrEmpty(name) && !String.IsNullOrEmpty(path)) {
             try {name=System.IO.Path.GetFileNameWithoutExtension(path);} catch(ArgumentException) {}
         }
         if(String.IsNullOrEmpty(name)) name=pid>4?"PID "+pid:"Unidentified";
         Item item;
-        if(!apps.TryGetValue(name,out item)) apps[name]=item=new Item {name=name};
+        string key=executable??name;
+        if(!apps.TryGetValue(key,out item)) {
+            apps[key]=item=new Item {name=name,path=executable};
+            if(executable!=null) lock(observed) observed.Add(executable);
+        }
+        item.direct|=direct;item.proxy|=proxy;
         item.down+=down;item.up+=up;
     }
     public object Snapshot(bool xray) {
@@ -124,6 +167,7 @@ sealed class AppUsage : IDisposable {
         }
         if(!rates) foreach(int pid in owners.Values.Distinct()) if(pid>4) Add(pid,0,0);
         return new {rates,limited,items=apps.Values.OrderByDescending(a=>a.down+a.up).ThenBy(a=>a.name)
-            .Select(a=>new {a.name,down=a.down/seconds,up=a.up/seconds}).ToArray()};
+            .Select(a=>new {a.name,a.path,down=a.down/seconds,up=a.up/seconds,
+                route=a.proxy?(a.direct?"Mixed":"VPN"):a.direct?"Direct":null}).ToArray()};
     }
 }

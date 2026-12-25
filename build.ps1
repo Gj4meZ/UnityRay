@@ -61,7 +61,7 @@ $outputFlags = Join-Path $outputUi 'flags'
 New-Item -ItemType Directory -Path $outputUi,$outputFlags -Force | Out-Null
 $uiFiles = @(
     'index.html', 'app.js', 'gaming.js', 'details.js', 'app.css', 'gaming.css', 'theme.css', 'logo.png',
-    'server-editor.js', 'server-editor.css',
+    'server-editor.js', 'server-editor.css', 'activity.js', 'activity.css',
     'fira-mono-latin-400-normal.woff2', 'inter-latin-wght-normal.woff2', 'material-symbols-outlined.woff2',
     'FiraMono-LICENSE.txt', 'Flags-LICENSE.txt', 'Inter-LICENSE.txt', 'Symbols-LICENSE.txt',
     'WebView2-LICENSE.txt', 'WebView2-NOTICE.txt'

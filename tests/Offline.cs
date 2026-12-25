@@ -107,8 +107,50 @@ class Offline {
         var delta=json.Deserialize<System.Collections.Generic.Dictionary<string,string>>(json.Serialize(deleted));
         Check(!original[0].WithChanges(delta).EditorFields().ContainsKey("q:fp"),"cleared field survives round trip");
     }
+    static void Activity() {
+        var json=new JavaScriptSerializer();
+        string file;
+        using(var self=Process.GetCurrentProcess()) {
+            file=AppUsage.ImagePath(self.Id);
+            Check(String.Equals(file,self.MainModule.FileName,StringComparison.OrdinalIgnoreCase),"Windows executable path lookup");
+        }
+        using(var monitor=new AppUsage(false,10808,-1,false)) {
+            monitor.Begin(false);
+            Check(!monitor.CanRoute(file),"unobserved paths cannot be routed");
+            monitor.Add("tcp","0",file,100,12,false,true);
+            monitor.Add("udp","0",file.ToUpperInvariant(),10,3,true,false);
+            monitor.Add("tcp","0",@"C:\Other\Offline.exe",333,11,true,false);
+            var snapshot=json.Deserialize<Map>(json.Serialize(monitor.Snapshot(false)));
+            var items=((IList)snapshot["items"]).Cast<Map>().ToArray();
+            Check(items.Length==2 && items.Any(item=>(string)item["route"]=="Mixed") &&
+                items.Any(item=>(string)item["route"]=="Direct"),"group by full executable path and retain route information");
+            monitor.Begin(false);
+            Check(monitor.CanRoute(file) && !monitor.CanRoute(file+";*.exe"),"recent path remains selectable across samples");
+        }
+        var rules=new System.Collections.Generic.List<AppRoute>();
+        AppRoute.SetObserved(rules,file,"vpn");
+        AppRoute.SetObserved(rules,file.ToLowerInvariant(),"direct");
+        Check(rules.Count==1 && rules[0].action=="direct","one rule per executable");
+        AppRoute.SetObserved(rules,file,"vpn");
+        var sample=Profile.Parse("trojan://demo@127.0.0.1:23456")[0];
+        foreach(bool xray in new[]{true,false}) {
+            var meter=new TrafficMeter(xray,false);
+            string cfg=meter.Configure(sample.Config(xray,false,"127.0.0.1",10808),false,false,rules,true);
+            int port=meter.Subscriptions.AppVpnPort;
+            Check(port>0 && cfg.Contains("app-vpn") && cfg.Contains(port.ToString()),"dedicated Proxifier VPN inlet "+xray);
+            var doc=new System.Xml.XmlDocument {XmlResolver=null};
+            doc.LoadXml(ProxifierSession.SessionProfile(10808,null,rules,port));
+            var rule=doc.SelectSingleNode("//RuleList/Rule[last()-1]");
+            var proxy=doc.SelectSingleNode("//ProxyList/Proxy[Port='"+port+"']");
+            Check(rule["Applications"].InnerText=="\""+file+"\"" && rule["Action"].GetAttribute("type")=="Proxy" &&
+                rule["Action"].InnerText==proxy.Attributes["id"].Value,"dashboard application reaches Proxifier before fallback "+xray);
+        }
+        AppRoute.SetObserved(rules,file,"remove");
+        Check(rules.Count==0,"restore default routing");
+    }
     static void Verify(string[] args) {
         Cores.Root=Path.GetFullPath(args[0]);
+        Activity();
         Editor();
         Updates();
         Check(RouteQuality.From(0,new[]{80,85,83,81}).score>RouteQuality.From(1,new[]{60,340,65,-1}).score,"stable route wins");

@@ -148,7 +148,7 @@ function resetTraffic() {
     for(const route of ['direct','proxy']) {
         for(const field of ['down','up','received','sent']) text(route+'-'+field,'—');
     }
-    showApps(null);
+    activityPanel.reset();
 }
 function traffic(sample) {
     const now=performance.now();
@@ -167,29 +167,7 @@ function traffic(sample) {
     id('traffic-note').hidden=!missed.some(Boolean);
     text('traffic-note','Unclassified · ↓ '+bytes(missed[0])+' · ↑ '+bytes(missed[1]));
     lastTraffic=sample;
-    showApps(sample.apps);
-}
-function showApps(data,error=false) {
-    if(state?.mode===4) return;
-    const list=id('apps-list'), items=data?.items||[];
-    const rates=data?.rates;
-    text('apps-count',items.length||'');
-    text('apps-state',error?'Unavailable':!data?'Waiting for data':rates?'Live · Direct + Proxy':data.limited?'TCP connections · Run as admin for speeds':'TCP connections · Speeds unavailable');
-    const rows=document.createDocumentFragment();
-    const peak=Math.max(1,...items.map(item=>item.down+item.up));
-    for(const item of items) {
-        const row=node('div','','usage-row');
-        const label=node('span',item.name,'usage-name');
-        label.title=item.name;
-        row.append(node('b',item.name.slice(0,1).toUpperCase()),label);
-        if(rates) {
-            row.style.setProperty('--share',100*(item.down+item.up)/peak+'%');
-            row.append(node('span','↓ '+bytes(item.down)+'/s','usage-down'),node('span','↑ '+bytes(item.up)+'/s','usage-up'));
-        } else row.append(node('span','Connected','usage-connected'));
-        rows.append(row);
-    }
-    if(!items.length) rows.append(node('div',error?'Could not read traffic':data && !rates?'No TCP connections':'Waiting for app traffic…','usage-empty'));
-    list.replaceChildren(rows);
+    activityPanel.sample(sample.apps);
 }
 function updateClock() {
     const seconds=started?Math.floor((Date.now()-started)/1000):0;
@@ -682,7 +660,7 @@ function render(next) {
         text('apps-count','');
         text('apps-state','Proxifier');
         id('apps-list').replaceChildren();
-    } else if(online && !lastTraffic) showApps(null);
+    } else if(online) activityPanel.render();
     if(!online) started=null;
     else if(!started) started=Date.now();
     document.body.classList.toggle('online',online);
@@ -767,7 +745,7 @@ bridge.addEventListener('message',({data})=>{
     }
     if(data.kind==='traffic') traffic(data);
     if(data.kind==='trafficError') {
-        showApps(data.apps,!data.apps);
+        activityPanel.sample(data.apps,!data.apps);
         id('traffic-note').hidden=false;
         text('traffic-note','Core counters unavailable');
         for(const route of ['direct','proxy']) {

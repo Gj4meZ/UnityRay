@@ -117,7 +117,8 @@ class TrafficMeter {
             if(!previous.TryGetValue(connection.id,out old)) old=new Counters();
             var meta=connection.metadata;
             if(Apps!=null && meta!=null) Apps.Add(meta.network,meta.sourcePort,meta.processPath,
-                Math.Max(0,current.down-old.down),Math.Max(0,current.up-old.up));
+                Math.Max(0,current.down-old.down),Math.Max(0,current.up-old.up),
+                connection.chains.Contains("direct"),connection.chains.Contains("proxy"));
             if(connection.chains.Contains("direct")) direct.Add(current,old);
             else if(connection.chains.Contains("proxy")) proxy.Add(current,old);
             active[connection.id]=current;

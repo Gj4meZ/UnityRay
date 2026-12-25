@@ -22,6 +22,14 @@ UnityRay is a Windows x64 VPN and proxy client that can switch between Xray and 
 
 In **Simple Mode**, public IP and country are looked up via [ipwho.is](https://ipwhois.io/documentation). UnityRay uses the selected core while connected and the current Windows network while disconnected.
 
+## Network activity
+
+On the dashboard, open **Options** in Simple Mode to see **Network activity**. Apps remain selectable for 60 seconds after their last observation. Hover over the list or focus a row with the keyboard to keep it in place. **Pause list** holds the current entries while speeds continue updating. The history clears when the session changes.
+
+Select an app with **+ Proxifier** to review its executable path and save a VPN or Direct rule. Select an existing rule to change or remove it. These are the same application rules shown in **Routing** and used by UnityRay's temporary Proxifier profile. They apply on the next connection unless you check **Reconnect now**. Saving a rule does not change connection mode.
+
+The monitor can include both direct and proxied traffic. A live VPN, Direct or Mixed label appears only when the core supplies that information. If a path is unavailable, choose the executable under **Routing**. The app monitor sleeps in Proxifier mode.
+
 ## Editing servers
 
 Open **Servers** and select the pencil on a row, or use **Add server** for a standalone entry in **Subscriptions**. The address is the connection destination. Set **Host** and **SNI** separately if the transport and TLS handshake need different names. Choose the network and security type to see the applicable fields. ALPN accepts comma-separated values.

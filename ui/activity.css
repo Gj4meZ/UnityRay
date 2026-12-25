@@ -1,0 +1,45 @@
+#activity-pause,.usage-rule,#activity-rule button{display:inline-flex;align-items:center;justify-content:center;gap:4px;border-radius:6px;font:550 11px Inter;border:1px solid #334661;background:#1a2a43;color:#cfdef2;white-space:nowrap}
+#activity-pause{padding:5px 8px}
+#activity-pause .material-symbols-outlined{font-size:14px}
+#activity-pause[aria-pressed=true]{background:#103a46;border-color:#268295;color:#84efff}
+#apps-state{margin-left:auto}
+#apps-sleep a{font-size:12px;color:#77edff;display:inline-block;margin-top:6px}
+.sleeping #activity-pause{display:none}
+#apps-list{min-height:132px;overflow-anchor:none}
+#apps-list .usage-row{width:100%;grid-template-columns:23px minmax(0,1fr) 50px 102px 102px 90px;height:43px;text-align:left}
+#apps-list .usage-row:not(:disabled):hover,#activity-pause:not(:disabled):hover{background-color:#1b3048}
+#apps-list .usage-row:focus-visible,#activity-pause:focus-visible,#activity-rule :focus-visible{outline:2px solid #5de6fa;outline-offset:-2px}
+#apps-list .usage-row:disabled{opacity:1;cursor:default}
+.usage-row .usage-connected{grid-column:4/6}
+.usage-row.recent :is(.usage-connected,.usage-name){color:#98aac3}
+.usage-row.recent b{background:#202b40;color:#9eafc6}
+.usage-route{color:#b3c5dd;font-size:11px;text-align:right}
+.usage-rule{color:#85edff;border-color:#245669;background:#113244;padding:5px 6px}
+.usage-rule.saved{background:#262947;color:#c3baff;border-color:#43446a}
+.usage-row:disabled .usage-rule{background:none;border:none;color:#8e9eb9}
+#activity-rule{width:min(424px,calc(100vw - 22px));max-width:none;max-height:calc(100dvh - 20px);margin:auto;padding:20px;border-radius:14px;background:#131f33;color:#e8f0ff;border:1px solid #364961;box-shadow:0 18px 70px #0007;font:13px/1.45 Inter}
+#activity-rule::backdrop{background:#050a18c2;backdrop-filter:blur(3px)}
+#activity-rule h2{font-size:17px;font-weight:650;margin-bottom:14px}
+#activity-rule strong{font-size:14px;color:#7eeaff;overflow-wrap:anywhere}
+#activity-rule p{font-size:12px;color:#a8bbd6;line-height:1.55;margin:7px 0 15px}
+#activity-rule #activity-path{font:11px/1.5 'Fira Mono';overflow-wrap:anywhere;user-select:text;color:#bfd0e8;background:#0c1525;padding:8px 10px;border-radius:6px}
+#activity-rule select{display:block;width:100%;font:13px Inter;padding:9px 26px 9px 10px;background-color:#0a1425;border:1px solid #3c506d;border-radius:7px;margin-top:5px}
+#activity-rule .reconnect{display:flex;align-items:center;gap:8px;cursor:pointer}
+#activity-rule input{appearance:auto;accent-color:#57e6fa}
+#activity-rule footer{display:flex;justify-content:flex-end;margin-top:19px;gap:8px}
+#activity-rule button{padding:9px 13px;font-size:12px}
+#activity-rule #activity-save{background:#58e6fb;color:#082637;border-color:transparent}
+#activity-rule #activity-error{color:#ffbac4}
+.simple-home .app-head{flex-wrap:wrap}
+.simple-home #apps-state{order:3;flex-basis:100%;font-size:10px}
+.simple-home #live-apps{padding:10px}
+.simple-home #apps-list .usage-row{grid-template-columns:22px minmax(0,1fr) 76px 78px;grid-template-rows:auto auto;height:52px;column-gap:6px;row-gap:2px;padding:5px 2px}
+.simple-home .usage-row b{grid-row:1/3}
+.simple-home .usage-row .usage-route{grid-area:1/3}
+.simple-home .usage-row .usage-rule{grid-area:1/4/3/5;font-size:10px}
+.simple-home .usage-row :is(.usage-up,.usage-down,.usage-connected){font-size:10px}
+.simple-home .usage-row .usage-down{grid-area:2/2;text-align:left}
+.simple-home .usage-row .usage-up{grid-area:2/3}
+.simple-home .usage-row .usage-connected{grid-area:2/2/3/4;text-align:left}
+.simple-home .usage-row .usage-name{grid-area:1/2}
+.simple-home .usage-row:not(:has(.usage-route:not(:empty))) .usage-name{grid-column:2/4}

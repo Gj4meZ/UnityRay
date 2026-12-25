@@ -8,6 +8,19 @@ using Map=System.Collections.Generic.Dictionary<string,object>;
 
 sealed class AppRoute {
     public string path,action;
+
+    public static void SetObserved(List<AppRoute> rules,string file,string action) {
+        if(action!="vpn" && action!="direct" && action!="remove")
+            throw new ArgumentException("Choose VPN, Direct or remove the rule.");
+        int index=rules.FindIndex(rule=>String.Equals(rule.path,file,StringComparison.OrdinalIgnoreCase));
+        if(action=="remove") {
+            if(index<0) throw new InvalidOperationException("This rule has already been removed.");
+            rules.RemoveAt(index);
+        } else {
+            var rule=new AppRoute {path=file,action=action};
+            if(index<0) rules.Add(rule); else rules[index]=rule;
+        }
+    }
 }
 
 sealed class SubscriptionRoutes {
