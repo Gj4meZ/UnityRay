@@ -1,6 +1,8 @@
+param(
+    [string]$MakeNSIS = (Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'NSIS\makensis.exe')
+)
 $ErrorActionPreference='Stop'
 Set-Location -LiteralPath (Split-Path -Parent $PSScriptRoot)
-$makeNSIS = Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'NSIS\makensis.exe'
 $root=Join-Path $PWD ('.build\update check '+[Guid]::NewGuid())
 $destination=Join-Path $root 'temporary app'
 New-Item -ItemType Directory -Path $destination | Out-Null
