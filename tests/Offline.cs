@@ -42,8 +42,74 @@ class Offline {
         return proc;
     }
     static int Main(string[] args) {try {Verify(args);return 0;} catch(Exception ex) {Console.WriteLine(ex.ToString());return 1;}}
+    static void Editor() {
+        var json=new JavaScriptSerializer();
+        string first="vless://094d194f-2c02-49e8-97dc-015fda82b1c0@example.org:443?security=tls&type=ws&path=%2Fold&fp=chrome&foo=preserve#One";
+        string second="trojan://demo@127.0.0.1:23456#Two";
+        var sub=new UnityEdge.Subscription {Body=first+"\n"+second,Source="https://example.org/sub"};
+        var original=sub.Originals();
+        var fields=original[0].EditorFields();
+        fields["name"]="New name";
+        fields["address"]="203.0.113.2";
+        fields["port"]="8443";
+        fields["q:path"]="/new";
+        fields["q:host"]="edge.example.org";
+        fields["q:sni"]="tls.example.org";
+        fields["q:alpn"]="h2, http/1.1";
+        fields["q:fp"]="firefox";
+        fields["q:headers"]="{\"X-Test\":\"hello\"}";
+        var p=Profile.FromFields(fields);
+        sub.Edits.Add(new UnityEdge.ServerEdit {Index=0,Changes=p.ChangesFrom(original[0])});
+        var persisted=json.Deserialize<UnityEdge.Subscription>(json.Serialize(sub));
+        var nodes=persisted.Load();
+        Check(nodes[0].Host=="203.0.113.2" && nodes[0].Port==8443 && nodes[1].Label==original[1].Label,"saved edits affect one server");
+        foreach(bool xray in new[]{true,false}) {
+            string config=nodes[0].Config(xray,false,nodes[0].Host,10808);
+            Check(new[]{"203.0.113.2","8443","/new","edge.example.org","tls.example.org","firefox","h2","http/1.1","X-Test"}.All(config.Contains),"outbound settings "+xray);
+            var info=new ProcessStartInfo(Cores.Exe(xray?"xray":"sing-box"),xray?"run -test -c stdin:":"check -c stdin") {
+                UseShellExecute=false,CreateNoWindow=true,RedirectStandardInput=true
+            };
+            using(var child=Process.Start(info)) {
+                child.StandardInput.Write(config);child.StandardInput.Close();
+                Check(child.WaitForExit(6000) && child.ExitCode==0,"edited server passes "+(xray?"Xray":"sing-box"));
+            }
+        }
+        var refreshed=new UnityEdge.Subscription {Body=second+"\n"+first.Replace("094d194f","12345678")};
+        refreshed.CarryEdits(persisted,original,refreshed.Originals());
+        var rotated=refreshed.Load()[1].EditorFields();
+        Check(rotated["credential"].StartsWith("12345678") && rotated["q:path"]=="/new" && rotated["q:foo"]=="preserve","refresh matches original and rotates credentials");
+        refreshed.Edits.Clear();
+        Check(refreshed.Load()[1].EditorFields()["q:path"]=="/old","restore provider settings");
+        var manual=new UnityEdge.Subscription {Manual=true,Body=p.ManualBody()};
+        Check(json.Deserialize<UnityEdge.Subscription>(json.Serialize(manual)).Load()[0].Port==8443,"manual profile round trip");
+        foreach(var scheme in new[]{"vmess","trojan","shadowsocks","http","socks","wireguard","hysteria","masque"}) {
+            var other=p.EditorFields();
+            other["protocol"]=scheme;
+            other["address"]="2001:db8::1";
+            other["credential"]="user:p+as&/@#%";
+            var restored=Profile.Parse(Profile.FromFields(other).ManualBody())[0].EditorFields();
+            Check(IPAddress.Parse(restored["address"]).Equals(IPAddress.Parse(other["address"])) && restored["credential"]==other["credential"] && restored["q:path"]=="/new","manual IPv6 "+scheme);
+        }
+        var raw=new System.Collections.Generic.Dictionary<string,string>{{"json",json.Serialize(p.Outbound(true,p.Host))}};
+        var native=original[0].WithChanges(Profile.FromFields(raw).ChangesFrom(original[0]));
+        Check(native.Port==8443 && native.Config(true,false,native.Host,10808).Contains("tls.example.org"),"native outbound round trip");
+        fields["port"]="65536";
+        bool invalid=false;
+        try {Profile.FromFields(fields);} catch(InvalidOperationException) {invalid=true;}
+        Check(invalid,"invalid port rejected");
+        var duplicate=new UnityEdge.Subscription {Body=first+"\n"+first};
+        bool ambiguous=false;
+        try {duplicate.CarryEdits(persisted,original,duplicate.Originals());} catch(InvalidOperationException) {ambiguous=true;}
+        Check(ambiguous,"ambiguous subscription edit never silently reassigned");
+        var clean=original[0].EditorFields();
+        clean.Remove("q:fp");
+        var deleted=Profile.FromFields(clean).ChangesFrom(original[0]);
+        var delta=json.Deserialize<System.Collections.Generic.Dictionary<string,string>>(json.Serialize(deleted));
+        Check(!original[0].WithChanges(delta).EditorFields().ContainsKey("q:fp"),"cleared field survives round trip");
+    }
     static void Verify(string[] args) {
         Cores.Root=Path.GetFullPath(args[0]);
+        Editor();
         Updates();
         Check(RouteQuality.From(0,new[]{80,85,83,81}).score>RouteQuality.From(1,new[]{60,340,65,-1}).score,"stable route wins");
         var window=new GameBridge.Window();

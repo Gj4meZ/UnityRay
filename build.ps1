@@ -52,7 +52,7 @@ try {
 $compiler = Join-Path $env:SystemRoot 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
 & $compiler /nologo /platform:x64 /define:WATCHER "/out:$output/UnityEdgeGuard.exe" /r:System.Windows.Forms.dll ProxyGuard.cs NetworkEvents.cs NetworkProtection.cs
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-& $compiler /nologo "/r:$cache/Microsoft.Web.WebView2.Core.dll" "/r:$cache/Microsoft.Web.WebView2.WinForms.dll" /r:System.Security.dll /r:System.Net.Http.dll /r:System.Web.Extensions.dll /r:System.Web.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll /codepage:65001 "/win32icon:$icon" "/resource:$icon,UnityEdge.ico" /target:winexe /platform:x64 "/out:$output/UnityRay.exe" UnityEdge.cs WindowsRelease.cs Gaming.cs GameTransport.cs DelayBatch.cs Profile.cs XrayLinks.cs Cores.cs Iran.cs Traffic.cs AppUsage.cs SubscriptionRoutes.cs ProxifierSession.cs ProxyGuard.cs CoreLifetime.cs NetworkProtection.cs
+& $compiler /nologo "/r:$cache/Microsoft.Web.WebView2.Core.dll" "/r:$cache/Microsoft.Web.WebView2.WinForms.dll" /r:System.Security.dll /r:System.Net.Http.dll /r:System.Web.Extensions.dll /r:System.Web.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll /codepage:65001 "/win32icon:$icon" "/resource:$icon,UnityEdge.ico" /target:winexe /platform:x64 "/out:$output/UnityRay.exe" UnityEdge.cs WindowsRelease.cs Gaming.cs GameTransport.cs DelayBatch.cs Profile.cs ServerEditor.cs XrayLinks.cs Cores.cs Iran.cs Traffic.cs AppUsage.cs SubscriptionRoutes.cs ProxifierSession.cs ProxyGuard.cs CoreLifetime.cs NetworkProtection.cs
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 foreach ($dll in $webViewFiles) { Copy-Item -LiteralPath (Join-Path $cache $dll) -Destination $output }
@@ -61,6 +61,7 @@ $outputFlags = Join-Path $outputUi 'flags'
 New-Item -ItemType Directory -Path $outputUi,$outputFlags -Force | Out-Null
 $uiFiles = @(
     'index.html', 'app.js', 'gaming.js', 'details.js', 'app.css', 'gaming.css', 'theme.css', 'logo.png',
+    'server-editor.js', 'server-editor.css',
     'fira-mono-latin-400-normal.woff2', 'inter-latin-wght-normal.woff2', 'material-symbols-outlined.woff2',
     'FiraMono-LICENSE.txt', 'Flags-LICENSE.txt', 'Inter-LICENSE.txt', 'Symbols-LICENSE.txt',
     'WebView2-LICENSE.txt', 'WebView2-NOTICE.txt'

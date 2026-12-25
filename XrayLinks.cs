@@ -177,7 +177,9 @@ partial class Profile {
         switch(transport) {
             case "ws":
             case "httpupgrade":
-                stream[transport+"Settings"]=new {path,host};
+                var http=new Map{{"path",path},{"host",host}};
+                if(query["headers"]!=null) http["headers"]=json.Deserialize<Map>(query["headers"]);
+                stream[transport+"Settings"]=http;
                 break;
             case "grpc":
                 stream["grpcSettings"]=new {serviceName=query["serviceName"]??"",authority=query["authority"]??"",multiMode=query["mode"]=="multi"};
@@ -213,6 +215,8 @@ partial class Profile {
         foreach(string key in new[]{transport+"Settings",security+"Settings","finalmask","sockopt"}) {
             if(query[key]!=null) stream[key]=json.Deserialize<Map>(query[key]);
         }
-        return new {protocol,settings=ProtocolSettings(address,flow),streamSettings=stream};
+        var outbound=new Map {{"protocol",protocol},{"settings",ProtocolSettings(address,flow)},{"streamSettings",stream}};
+        if(query["mux"]!=null) outbound["mux"]=json.Deserialize<Map>(query["mux"]);
+        return outbound;
     }
 }

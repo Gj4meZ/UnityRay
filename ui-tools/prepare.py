@@ -24,7 +24,7 @@ for doc in docs:
 root.title.string='UnityRay'
 for heading in root.find_all(string=lambda value: value and value.strip() == 'UnityEdge'):
     heading.replace_with(str(heading).replace('UnityEdge','UnityRay'))
-for path in ['theme.css','app.css','gaming.css']:
+for path in ['theme.css','app.css','gaming.css','server-editor.css']:
     root.head.append(root.new_tag('link',rel='stylesheet',href=path))
 root.body['class']='bg-surface-dim text-on-surface font-body antialiased'
 root.body.div['id']='frame'
@@ -298,6 +298,7 @@ for dialog in root.select('dialog:not(#sub-dialog)'):
 root.body.append(root.new_tag('output',id='notice',hidden=''))
 root.body.append(root.new_tag('script',src='details.js'))
 root.body.append(root.new_tag('script',src='app.js'))
+root.body.append(root.new_tag('script',src='server-editor.js'))
 root.body.append(root.new_tag('script',src='gaming.js'))
 for asset in root.select('link[href],script[src]'):
     key='src' if asset.name=='script' else 'href'

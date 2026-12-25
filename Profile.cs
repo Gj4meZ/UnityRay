@@ -46,7 +46,7 @@ partial class Profile {
         if(protocol=="vless") {
             if((query["encryption"] ?? "none")!="none") throw new Exception("Use Xray for VLESS encryption.");
             outbound["flow"]=flow;
-            outbound["packet_encoding"]="xudp";
+            outbound["packet_encoding"]=query["packetEncoding"]??"xudp";
         }
         if(security!="none") {
             var tls=new Map{{"enabled",true},{"server_name",sni}};
@@ -57,7 +57,11 @@ partial class Profile {
             outbound["tls"]=tls;
         }
         if(transport=="httpupgrade") outbound["transport"]=new {type="httpupgrade",host,path};
-        if(transport=="ws") outbound["transport"]=new {type="ws",path,headers=new {Host=host}};
+        if(transport=="ws") {
+            var headers=new JavaScriptSerializer().Deserialize<Map>(query["headers"]??"{}");
+            headers["Host"]=host;
+            outbound["transport"]=new {type="ws",path,headers};
+        }
         if(transport=="grpc") outbound["transport"]=new {type="grpc",service_name=query["serviceName"] ?? ""};
         return outbound;
     }

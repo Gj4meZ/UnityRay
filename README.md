@@ -22,6 +22,14 @@ UnityRay is a Windows x64 VPN and proxy client that can switch between Xray and 
 
 In **Simple Mode**, public IP and country are looked up via [ipwho.is](https://ipwhois.io/documentation). UnityRay uses the selected core while connected and the current Windows network while disconnected.
 
+## Editing servers
+
+Open **Servers** and select the pencil on a row, or use **Add server** for a standalone entry in **Subscriptions**. The address is the connection destination. Set **Host** and **SNI** separately if the transport and TLS handshake need different names. Choose the network and security type to see the applicable fields. ALPN accepts comma-separated values.
+
+The selected core checks the configuration locally before saving. This checks syntax and core compatibility without testing remote connectivity. **Save & reconnect** restarts the active connection. Disconnect Gaming or release an active network lock before editing a protected session.
+
+Edits stay in the encrypted local profile store. **Restore original** removes a local override. Subscription refresh matches the original server and preserves field changes. If a match is missing or ambiguous, the old subscription stays in place. **Xray JSON** stores a single complete outbound override, including its credentials, and requires Xray. Keep raw JSON private. UnityRay still manages routing, listeners and the runtime outbound tag.
+
 ## Gaming with Xray
 
 1. Disconnect, choose **Xray** and open **Gaming**. Select **Add game** for a dedicated route or use **All apps** to keep normal application and Iran rules. A conflicting Direct rule must be changed before pinning a game.

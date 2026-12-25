@@ -213,14 +213,20 @@ function renderServers() {
         const item=state.nodes[i];
         const key=item.name+item.host;
         if(favoritesOnly && !favorites.has(key)) continue;
-        if(!(item.name+' '+item.host).toLowerCase().includes(query)) continue;
+        if(![item.name,item.host,item.port,item.protocol,item.transport].join(' ').toLowerCase().includes(query)) continue;
         const current=i===state.server;
         const row=node('div','','server'+(current?' active':''));
         const info=serverIdentity(item.name);
         const name=button('',()=>send('server','',i));
         name.className='server-name';
         name.append(serverFlag(info),node('span',info.name));
-        name.title=item.host;
+        name.title=item.host+(item.port?' · '+item.port:'');
+        const edit=button('',()=>send('editServer','',i));
+        edit.className='edit-server'+(item.edited?' modified':'');
+        edit.append(symbol('edit'));
+        edit.disabled=state.busy;
+        edit.title=item.edited?'Edit server · Local changes':'Edit server';
+        edit.setAttribute('aria-label','Edit '+info.name);
         const fav=button(favorites.has(key)?'★':'☆',()=>{
             if(favorites.has(key)) favorites.delete(key); else favorites.add(key);
             renderServers();
@@ -234,12 +240,15 @@ function renderServers() {
         speed.dataset.index=i;
         speed.title=state.engine+' · Best of two · www.google.com/generate_204';
         if(latency[i]>=0) speed.style.color=latency[i]<100?'#58e3bf':'#ffcf81';
-        row.append(name,node('span',item.protocol,'protocol'),node('span',item.transport),speed,fav,connect);
+        const actions=node('div','','server-actions');
+        actions.append(edit,connect);
+        row.append(name,node('span',item.protocol,'protocol'),node('span',item.transport),speed,fav,actions);
         list.append(row);
     }
     text('server-count',list.childElementCount+' nodes');
     if(!state.nodes.length) list.append(button('Import subscription',()=>location.hash='subscriptions'));
     text('active-sub-label',state.subs[state.index]||'No subscription');
+    id('btn-refresh').disabled=state.busy || !!state.manual?.[state.index];
 }
 function renderSubscriptions() {
     const list=id('sub-list');
@@ -248,7 +257,7 @@ function renderSubscriptions() {
     state.subs.forEach((name,i)=>{
         const row=node('article','','item');
         row.append(subscriptionInfo(i),button(state.index===i?'Selected':'Use',()=>send('select','',i)),
-            button('Refresh',()=>send('refresh','',i)),button('Delete',()=>{
+            ...(state.manual?.[i]?[]:[button('Refresh',()=>send('refresh','',i))]),button('Delete',()=>{
                 if(confirm('Delete '+name+'?')) send('delete','',i);
             }));
         list.append(row);

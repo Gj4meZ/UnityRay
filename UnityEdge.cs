@@ -128,7 +128,7 @@ partial class UnityEdge : Form {
     readonly Dictionary<string,string> latest=new Dictionary<string,string>();
     Profile[] profiles=new Profile[0];
     string Engine {get{return prefs.Engine;}}
-    class Subscription {
+    internal partial class Subscription {
         public string Name,Source,Body,Usage;
     }
     class Preferences {
@@ -153,7 +153,7 @@ partial class UnityEdge : Form {
         else File.Move(FileName+".tmp",FileName);
     }
     void SelectSubscription(int index,int server=0) {
-        var nodes=prefs.Items.Count==0?new Profile[0]:Profile.Parse(prefs.Items[index].Body);
+        var nodes=prefs.Items.Count==0?new Profile[0]:prefs.Items[index].Load();
         Stop(true);
         profiles=nodes;
         gameResults=null;
@@ -331,7 +331,9 @@ partial class UnityEdge : Form {
             subs=prefs.Items.Select(s=>s.Name).ToArray(),
             canRefresh=prefs.Items.Count>0 && IsRemote(prefs.Items[prefs.Selected].Source),
             usage=prefs.Items.Select(s=>s.Usage).ToArray(),gaming=prefs.Target==3,gamingMtu=prefs.GamingMtu,session,
-            nodes=profiles.Select(p=>new {name=p.Label,host=p.Host,protocol=p.Protocol,transport=p.Transport}).ToArray(),
+            manual=prefs.Items.Select(s=>s.Manual).ToArray(),
+            nodes=profiles.Select((p,i)=>new {name=p.Label,host=p.Host,port=p.Port,protocol=p.Protocol,transport=p.Transport,
+                edited=prefs.Items[prefs.Selected].Edits.Any(e=>e.Index==i)}).ToArray(),
             game=prefs.Gaming.Public(),gameLink=gameSession==null?null:gameSession.State(),gameResults,
             xray=Cores.Version("xray"),singbox=Cores.Version("sing-box")});
     }
@@ -438,14 +440,16 @@ partial class UnityEdge : Form {
         return exact.Length==1?exact[0]:-1;
     }
     async Task ReplaceSubscription(int index,Subscription item,Profile[] nodes) {
+        var previous=prefs.Items[index];
+        var original=previous.Originals();
+        int selected=index!=prefs.Selected || previous.Body==item.Body?prefs.Server:FindServer(nodes,original[prefs.Server]);
+        item.CarryEdits(previous,original,nodes);
         if(index!=prefs.Selected) {
             prefs.Items[index]=item;
             return;
         }
-        var previous=prefs.Items[index];
         int oldServer=prefs.Server;
         var oldNodes=profiles;
-        int selected=FindServer(nodes,oldNodes[oldServer]);
         if(selected<0) throw new Exception("Selected server missing or ambiguous. Previous subscription kept.");
         int activeMode=mode;
         prefs.Items[index]=item;
@@ -650,6 +654,20 @@ partial class UnityEdge : Form {
         }
         if(r.action=="appUpdate") {await InstallUpdate();return;}
         if(r.action=="cancelUpdate") {if(updateDownload!=null) updateDownload.Cancel();return;}
+        if(r.action=="previewServer") {
+            try {
+                var fields=json.Deserialize<Dictionary<string,string>>(r.value);
+                var candidate=Profile.FromFields(fields);
+                Send(new {kind="serverJson",outbound=candidate.EditorOutbound(json)});
+            } catch {Send(new {kind="serverError",message="Check the address, port, credentials and advanced options."});}
+            return;
+        }
+        if(r.action=="editServer") {
+            if(busy || updateDownload!=null || gameTest!=null || delayTest!=null)
+                Send(new {kind="pending",message="Finish the current action before editing."});
+            else if(r.index>=0 && r.index<profiles.Length) OpenServer(r.index);
+            return;
+        }
         if(updateDownload!=null) {
             Send(new {kind="pending",message="Cancel the update before changing your connection."});
             return;
@@ -689,6 +707,7 @@ partial class UnityEdge : Form {
             switch(r.action) {
                 case "select": case "delete": case "import": case "clipboard": case "pasteSubscription":
                 case "refresh": case "refreshAll": case "settings": case "engine": case "update":
+                case "saveServer": case "resetServer": case "addServer":
                     delayTest.Cancel();
                     break;
                 case "server": case "power": case "mode":
@@ -702,6 +721,9 @@ partial class UnityEdge : Form {
         Publish();
         try {
             switch(r.action) {
+                case "saveServer": case "resetServer": case "addServer":
+                    await SaveServer(r);
+                    return;
                 case "gameSettings": case "gameAdd": case "gameSelect": case "gameRemove": case "gameClear":
                     ChangeGame(r);
                     break;
@@ -720,6 +742,7 @@ partial class UnityEdge : Form {
                     break;
                 case "refresh":
                     var item=prefs.Items[r.index];
+                    if(item.Manual) throw new InvalidOperationException("Manual servers have no subscription to refresh.");
                     await Import(item.Source,item.Name,r.index);
                     break;
                 case "select": SelectSubscription(r.index); break;
@@ -829,6 +852,12 @@ partial class UnityEdge : Form {
             Save();
             if(r.action=="refresh" && IsRemote(prefs.Items[r.index].Source)) Send(new {kind="refreshed"});
         } catch(Exception ex) {
+            if(r.action=="saveServer" || r.action=="resetServer" || r.action=="addServer") {
+                status=ex is InvalidOperationException || ex is TimeoutException ? ex.Message :
+                    "Could not save this server. Check the settings and selected core.";
+                Send(new {kind="serverError",message=status});
+                return;
+            }
             status=ex.Message;
             Send(new {kind="error",message=status});
         } finally {
