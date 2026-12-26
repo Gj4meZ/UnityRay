@@ -1,0 +1,86 @@
+@font-face{font-family:Inter;src:url(inter-latin-wght-normal.woff2)}
+@font-face{font-family:Fira;src:url(fira-mono-latin-400-normal.woff2)}
+@font-face{font-family:Icons;src:url(material-symbols-outlined.woff2)}
+*{box-sizing:border-box;margin:0;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{color-scheme:dark;background:#0d1321;color:#eaf2ff;font:14px Inter,sans-serif}
+body{max-width:580px;margin:auto;min-height:100dvh;padding:0 14px 20px;background:radial-gradient(ellipse at 50% 0,#1c3047 0,transparent 48%)}
+button,input,select,textarea{color:inherit;border:1px solid #36516e;background:#19273c;border-radius:9px;padding:11px;font:550 13px Inter,sans-serif}
+button{display:inline-flex;justify-content:center;align-items:center;gap:5px;min-height:41px;touch-action:manipulation}
+button:active{filter:brightness(1.35)}button:disabled{opacity:.46}
+i,.icon,.material-symbols-outlined{font:normal 21px Icons;vertical-align:middle}
+.icon{width:41px;padding:5px;flex:none}
+input:not([type=checkbox]),textarea,select{width:100%;background:#0c1626}
+input[type=checkbox]{width:21px;height:21px;accent-color:#00dffa;flex:none}
+textarea{resize:vertical;font:12px/1.45 Fira,monospace}
+label{display:grid;gap:7px;font-size:13px;color:#bbd3ee}
+.toggle,.row,.title,.bar,.foot{display:flex;align-items:center;gap:9px}
+.toggle,.between,.title{justify-content:space-between}
+.toggle{min-height:36px}
+.center{justify-content:center}
+.bar{padding:12px 0;gap:8px}
+.bar button{font-size:12px}
+.bar #menuKey{font:22px Icons}
+#homeKey{margin-right:auto;background:none;border:0;font-size:17px;font-weight:850;padding:0;gap:9px}
+#homeKey img{width:32px;border-radius:9px}
+nav{background:#090e1c;border:1px solid #23304a;border-radius:12px;padding:4px;display:flex;margin-bottom:12px}
+nav button{flex:1;padding:6px 0;white-space:nowrap;font-size:12px;border:0;background:none;min-height:36px}
+nav i,#whoer i{font-size:16px}
+nav .active,.primary{background:#02def6;color:#03202c;border-color:transparent}
+article{border:1px solid #29374c;border-radius:12px;background:#151d30;margin-bottom:12px}
+.dashboard{position:relative;text-align:center;padding:11px 12px 15px;background:linear-gradient(155deg,#1e3045,#152237);font-size:12px;color:#cbe5ff}
+.dashboard b{color:#f3f9ff;font:12px Fira,monospace}
+.dashboard button:not(.icon):not(#choose){font-size:11px;padding:6px 9px;min-height:30px}
+#lanBadge{position:absolute;top:48px;left:12px}
+#power{width:clamp(112px,18dvh,155px);height:clamp(112px,18dvh,155px);margin:5px auto 20px;display:flex;border:1.5px solid #27e0ff;border-radius:50%;font-size:50px;color:#d5f7ff;box-shadow:0 0 0 7px #12426075;background:linear-gradient(165deg,#263e53,#162438)}
+#power.connected{background:#00dff5;color:#102133;box-shadow:0 0 0 7px #11728685,0 0 40px #1cd9eb55}
+#phase{padding:4px 9px;background:#242a3e;border:1px solid #46526b;border-radius:6px;color:#e7eeff}
+#phase:before{content:'';display:inline-block;margin-right:6px;width:7px;height:7px;background:#8799b7;border-radius:50%}
+#phase.on:before{background:#3cffce}
+#phase.failed:before{background:#ff996c}
+#ipCheck{max-width:100%;background:none;border:0;color:#96b3d3;min-height:34px;flex-wrap:wrap}
+#ipCheck b{overflow-wrap:anywhere}
+#ipCheck i{font-size:16px;color:#64e9ff}
+#networkHint{padding:5px 6px;color:#ffcca9;font-size:12px}
+#power.pending{color:#ffd098;border-color:#eda362;box-shadow:0 0 0 7px #ffbc5d15}
+.metric{margin-top:7px;color:#96b3d3}
+.selector{margin:14px auto 0;padding:6px 9px 10px;background:#101c2e99;border:1px solid #324661;border-radius:13px;max-width:390px}
+#choose{flex:1;background:none;border:0;gap:9px;padding:4px}
+#choose span,.name{flex:1;text-align:left;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#choose img{width:21px}
+#refresh{color:#43ebff;background:#123342;width:36px;min-height:36px}
+#quota{border-top:1px solid #27374e;margin-top:4px;padding-top:9px;display:flex}
+#quota span{flex:1;color:#9bb4d6;font-size:10px}
+#quota span+span,.stat+.stat{border-left:1px solid #29384e}
+#quota b{display:block;margin-top:3px;font:650 12px Inter}
+#traffic{background:#161c2b;font-size:10px;color:#a7bdde}
+.flow{display:grid;grid-template-columns:53px repeat(4,1fr);align-items:center;padding:11px 5px}
+.flow+.flow{border-top:1px solid #293247}
+.flow strong{border-radius:6px;background:#123836;color:#40f5d6;font-size:12px;padding:6px 0;text-align:center;margin-right:4px}
+.flow+.flow strong{background:#322b51;color:#baa6ff}
+.stat{padding-left:5px;white-space:nowrap}
+.stat b{display:block;color:#edf6ff;font-size:11px;margin-top:5px}
+.foot button{color:#b5d9f7;font-size:12px}
+.foot button:first-child{border:none;background:none;padding-left:2px}
+.title{margin:9px 0 15px}h2{font-size:21px}h3{font-size:15px}
+#server-count{margin-right:auto;color:#93a7c7}
+.card{padding:14px;display:grid;gap:14px}
+p{font-size:12px;line-height:1.55;color:#a6bcd8;overflow-wrap:anywhere}
+#servers .card .row button{flex:auto;padding-inline:6px}
+#installed{max-height:36dvh;overflow:auto}
+#installed:not(:empty),#list{margin-top:10px}
+.item{display:flex;align-items:center;gap:7px;padding:9px 0;border-bottom:1px solid #26364c}
+.item .name{background:none;border:none;padding:8px 0;display:block}
+.item small{display:block;color:#8eabcd;font-size:11px;margin-top:4px;overflow:hidden;text-overflow:ellipsis}
+.item .chosen,.good{color:#46e8ff}
+.wide{width:100%}
+dialog{background:#152238;color:#eaf2ff;border:1px solid #405675;border-radius:14px;margin:auto;padding:15px}
+dialog::backdrop{background:#050b15bb}
+#menu{margin:65px 14px auto auto;width:225px;padding:7px}
+#menu button{width:100%;border:none;justify-content:flex-start;gap:14px;background:none;min-height:48px}
+#menu i{color:#4fe0f9}
+#ask{max-width:88vw}#ask .row{margin-top:20px;justify-content:flex-end}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);border:1px solid #3e5d80;border-radius:12px;padding:14px;z-index:3;background:#1c2941;box-shadow:0 6px 30px #02091088;width:max-content;max-width:92vw;pointer-events:none}
+#server-editor label{display:block}
+#server-editor button{min-height:32px}
+@media(max-width:370px){body{padding-inline:9px}.stat{font-size:9px;padding-left:3px}.stat b{font-size:10px}.flow{grid-template-columns:46px repeat(4,1fr)}.bar{gap:5px}#homeKey{font-size:15px}}

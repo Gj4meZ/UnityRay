@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<title>UnityRay</title>
+<link rel="stylesheet" href="server-editor.css">
+<link rel="stylesheet" href="mobile.css">
+</head>
+<body>
+<header class="bar">
+<button id="homeKey"><img src="logo.png" alt="">UnityRay</button>
+<button data-go="servers">Servers</button>
+<button class="icon" id="menuKey" aria-label="Menu">menu</button>
+</header>
+<main>
+<section id="home">
+<nav><button id="proxyMode">Set Proxy</button><button id="tunMode">VPN (TUN)</button><button data-go="routing">Routing <i>chevron_right</i></button></nav>
+<article class="dashboard">
+<div class="row between"><span>Local <b id="portLabel">10808</b></span><button id="whoer">Whoer <i>open_in_new</i></button></div>
+<button data-go="settings" id="lanBadge">LAN OFF</button>
+<button id="power" class="icon" aria-label="Connect">power_settings_new</button>
+<div class="row center"><strong id="phase">Disconnected</strong><b id="elapsed">00:00:00</b></div>
+<div class="metric">Live ping <b id="ping">—</b></div>
+<button id="ipCheck" aria-label="Refresh IP and check internet"><span id="ipLabel">Public IP</span><b id="ip">Checking…</b><i>refresh</i></button>
+<p id="networkHint" role="status" hidden></p>
+<div class="selector">
+<div class="row"><button id="choose" data-go="servers"><i>dns</i><span id="selected">Select a server</span><i>expand_more</i></button>
+<button id="refresh" class="icon" aria-label="Refresh subscription">sync</button></div>
+<div id="quota"><span>Used<b id="used">—</b></span><span>Remaining<b id="left">—</b></span><span>Time left<b id="expiry">—</b></span></div>
+</div>
+</article>
+<article id="traffic"></article>
+<div class="row between foot"><button id="engineKey" data-go="settings">Xray</button><button data-go="routing" id="routeLabel">All apps</button></div>
+</section>
+<section id="servers" hidden>
+<div class="title"><h2>Servers</h2><span id="server-count"></span></div>
+<article class="card">
+<div class="row"><select id="groups" aria-label="Subscription"></select><button id="removeGroup" class="icon" aria-label="Delete subscription">delete</button></div>
+<textarea id="importText" rows="3" spellcheck="false" placeholder="Paste server links, Xray JSON or an HTTPS subscription URL"></textarea>
+<div class="row"><button id="import" class="primary">Import</button><button id="updateSub">Refresh</button><button id="auto">Auto best</button></div>
+</article>
+<input type="search" id="filter" placeholder="Search servers">
+<div id="list"></div>
+</section>
+<section id="routing" hidden>
+<div class="title"><h2>Routing</h2><button id="saveRoutes" class="primary">Apply</button></div>
+<article class="card">
+<h3 id="routingMode"></h3>
+<select id="policy" aria-label="Application routing"></select><p id="policyHint"></p>
+<div id="appSelect">
+<input type="search" id="search" placeholder="Search installed apps">
+<div id="installed"></div>
+</div>
+</article>
+<article class="card">
+<h3>Destination rules</h3>
+<p>One domain, IP or subnet per line. First match wins, from top to bottom. Domains include subdomains.</p>
+<label>Block<textarea id="block" rows="2" placeholder="example.org"></textarea></label>
+<label>Force proxy<textarea id="proxy" rows="2" placeholder="video.example.org"></textarea></label>
+<label>Direct<textarea id="direct" rows="2" placeholder="192.168.0.0/16"></textarea></label>
+<label class="toggle">Iran Direct<input type="checkbox" id="iran"></label>
+<label>Other destinations<select id="defaultRoute"><option value="proxy">Proxy</option><option value="direct">Direct</option></select></label>
+</article>
+<button id="applyBottom" class="primary wide">Apply routing</button>
+</section>
+<section id="activity" hidden>
+<div class="title"><h2>Network activity</h2><button id="pause">Pause list</button></div>
+<article class="card"><p id="activityHint"></p><div id="recent"></div></article>
+</section>
+<section id="settings" hidden>
+<div class="title"><h2>Settings</h2><button id="saveSettings" class="primary">Save</button></div>
+<article class="card">
+<label>Upstream core<select id="engine"><option value="xray">Xray</option><option value="sing-box">sing-box · VLESS / Trojan</option></select></label>
+<label>Local HTTP / SOCKS5 port<input type="number" inputmode="numeric" id="port"></label>
+<label class="toggle">Share on LAN<input type="checkbox" id="lan"></label>
+<p>LAN sharing opens an unauthenticated proxy on every IPv4 interface. Only enable on trusted networks.</p>
+<label>Tunnel DNS server<input id="dns" inputmode="decimal"></label>
+<label>DNS transport<select id="dnsMode"><option value="auto">Automatic · HTTPS / TCP</option><option value="udp">Original · UDP / TCP</option></select></label>
+<p>Automatic uses Cloudflare and Google DNS over HTTPS together through the selected server. A custom resolver other than 1.1.1.1 or 8.8.8.8 uses TCP by itself.</p>
+<label>Tunnel MTU<input type="number" inputmode="numeric" id="mtu"></label>
+<label class="toggle">Adapt MTU to active network<input type="checkbox" id="adapt"></label>
+<p>Uses the configured MTU as a ceiling and reserves 100 bytes on links with a known MTU when connecting.</p>
+<label class="toggle">Limit UDP except DNS<input type="checkbox" id="blockUdp"></label>
+<p>May interrupt calls, QUIC and games. Only affects routed traffic.</p>
+<label class="toggle">Show public IP<input type="checkbox" id="showIp"></label>
+<label class="toggle">Check latency every 20 seconds<input type="checkbox" id="monitor"></label>
+<p>IP lookups use ipify or Amazon before connecting and through the proxy afterwards. A Google HTTPS check verifies internet access if IP lookup is off or unavailable.</p>
+</article>
+<article class="card"><h3>Always-on &amp; kill switch</h3>
+<p>Connect in TUN mode first. In Android VPN settings, open UnityRay, enable Always-on VPN and then Block connections without VPN. Excluded apps may lose internet access. Turn off Always-on before switching to local proxy only.</p>
+<button id="system">Android VPN settings <i>open_in_new</i></button><button id="release">Releases <i>open_in_new</i></button>
+<p>UnityRay 0.1.2 · Android preview<br>AndroidLibXrayLite 26.12.22 · sing-box 1.14.11</p></article>
+</section>
+<section id="gaming" hidden>
+<div class="title"><h2>Gaming</h2></div>
+<article class="card"><h3>Find best route</h3>
+<p>Compare UDP replies from 1.1.1.1 through each server. The score includes delay, jitter and lost replies.</p>
+<input type="search" id="region" placeholder="Filter by server name (optional)">
+<label class="toggle">Use recent test history<input type="checkbox" id="learn"></label>
+<button id="forget">Clear test history</button>
+<button class="primary" id="scan">Test routes</button><div id="scores"></div>
+</article>
+<article class="card"><h3>Game routing</h3><p>Select a game in Routing to tunnel only that app. Adjust the tunnel MTU in Settings.</p><button data-go="routing">Routing</button><button data-go="settings">Settings</button></article>
+</section>
+</main>
+<dialog id="menu"><button data-go="home"><i>home</i>Home</button><button data-go="servers"><i>dns</i>Servers</button><button data-go="routing"><i>alt_route</i>Routing</button><button data-go="activity"><i>monitoring</i>Network activity</button><button data-go="gaming"><i>sports_esports</i>Gaming</button><button data-go="settings"><i>settings</i>Settings</button></dialog>
+<dialog id="ask"><h3 id="question"></h3><div class="row"><button id="cancel">Cancel</button><button id="confirm" class="primary">Confirm</button></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="profiles.js"></script><script src="routing.js"></script><script src="main.js"></script><script src="server-editor.js"></script>
+</body></html>

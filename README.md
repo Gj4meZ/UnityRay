@@ -1,8 +1,10 @@
 # UnityRay
 
-UnityRay is a Windows x64 VPN and proxy client that can switch between Xray and sing-box. It accepts HTTPS subscriptions, including PasarGuard links, and individual share links.
+UnityRay is a VPN and proxy client for Windows x64 and Android. It supports Xray and sing-box, HTTPS subscriptions and individual share links.
 
-## Getting started
+**Android 10+** · [Download the Android preview](https://github.com/Gj4meZ/UnityRay/releases/tag/android-v0.1.2) or read the [Android guide](Android/README.md) for app routing and build instructions. The preview brings the Windows Simple Mode interface to arm64-v8a and x86_64 devices.
+
+## Getting started on Windows
 
 1. Install the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) if Windows does not already have it.
 2. Download the Windows x64 installer from [Releases](https://github.com/Gj4meZ/UnityRay/releases/latest), run it, and open UnityRay from Start. The installer includes Xray and sing-box and uses the current Windows user's local settings.
